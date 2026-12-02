@@ -1,0 +1,43 @@
+package SMARTGREEN.app;
+
+import SMARTGREEN.model.sensor.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args){
+// 1. Polymorphism: Referanslar üst sınıftan (Sensor), nesneler alt sınıflardan
+        Sensor tempSensor = new TemperatureSensor("T-01", "Sera Sıcaklık", "Bölge A");
+        Sensor humiditySensor = new HumiditySensor("H-01", "Sera Nem", "Bölge A");
+        Sensor soilSensor = new SoilMoistureSensor("S-01", "Toprak Nem", "Bölge A");
+        Sensor lightSensor = new LightSensor("L-01", "Sera Işık", "Bölge A");
+
+        // 2. Tüm sensörleri tek bir listede toplama
+        List<Sensor> sensors = new ArrayList<>();
+        sensors.add(tempSensor);
+        sensors.add(humiditySensor);
+        sensors.add(soilSensor);
+        sensors.add(lightSensor);
+
+        // 3. 5 Adımlık Simülasyon Döngüsü
+        for (int step = 1; step <= 5; step++) {
+            System.out.println("=== ADIM " + step + " ===");
+
+            // 3. adımda sulama sistemi devreye girmiş gibi müdahale simülasyonu
+            if (step == 3) {
+                System.out.println(">> [MÜDAHALE] Sulama sistemi çalıştı! Toprak nemine +25% eklendi.");
+                soilSensor.applyActuatorEffect(25.0);
+            }
+
+            // Her sensör kendi fizik kuralına göre bir sonraki değeri hesaplar
+            for (Sensor sensor : sensors) {
+                sensor.readValue();
+                System.out.printf("%-15s : %.2f %s%n",
+                        sensor.getName(),
+                        sensor.getCurrentValue(),
+                        sensor.getUnit());
+            }
+            System.out.println();
+        }
+    }
+}
