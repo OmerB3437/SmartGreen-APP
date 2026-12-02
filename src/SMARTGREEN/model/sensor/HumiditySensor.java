@@ -26,7 +26,7 @@ public class HumiditySensor extends Sensor{
     }
 
     public double getMoistureExchangeRate(){
-        return MOISTURE_EXCHANGE_RATE;
+        return this.MOISTURE_EXCHANGE_RATE;
     }
 
     //Setter

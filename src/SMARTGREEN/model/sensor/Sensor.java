@@ -104,47 +104,47 @@ public abstract class Sensor {
     }
 
     public String getId() {
-        return id;
+        return this.id;
     }
 
     public String getUnit() {
-        return unit;
+        return this.unit;
     }
 
     public double getMinHardwareLimit() {
-        return minHardwareLimit;
+        return this.minHardwareLimit;
     }
 
     public double getMaxHardwareLimit() {
-        return maxHardwareLimit;
+        return this.maxHardwareLimit;
     }
 
     public String getName() {
-        return name;
+        return this.name;
     }
 
     public String getLocation() {
-        return location;
+        return this.location;
     }
 
     public double getCurrentValue() {
-        return currentValue;
+        return this.currentValue;
     }
 
     public double getPreviousValue() {
-        return previousValue;
+        return this.previousValue;
     }
 
     public boolean isSensorActive() {
-        return sensorActive;
+        return this.sensorActive;
     }
 
     public boolean isManualMode() {
-        return manualMode;
+        return this.manualMode;
     }
 
     public LocalDateTime getLastUpdate() {
-        return lastUpdate;
+        return this.lastUpdate;
     }
 
     //Setter metotlar
@@ -170,6 +170,6 @@ public abstract class Sensor {
         String activeText = sensorActive ? "ACTIVE" : "INACTIVE";
 
         return String.format("[%s] %s (%s): %.2f %s | Mode: %s | Status: %s",
-                id, name, location, currentValue, unit, modeText, activeText);
+                this.id, this.name, this.location, this.currentValue, this.unit, modeText, activeText);
     }
 }

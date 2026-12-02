@@ -20,7 +20,7 @@ public class SoilMoistureSensor extends Sensor{
     }
 
     public double getEvaporationRate(){
-        return EVAPORATION_RATE;
+        return this.EVAPORATION_RATE;
     }
 
 }

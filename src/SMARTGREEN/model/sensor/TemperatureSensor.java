@@ -27,11 +27,11 @@ public class TemperatureSensor extends Sensor{
 
     // Getter Metotları
     public double getAmbientTemperature() {
-        return ambientTemperature;
+        return this.ambientTemperature;
     }
 
     public double getHeatLossRate() {
-        return HEAT_LOSS_RATE;
+        return this.HEAT_LOSS_RATE;
     }
 
     //Setter Metotları

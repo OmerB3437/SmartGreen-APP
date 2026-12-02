@@ -21,11 +21,11 @@ public class LightSensor extends Sensor{
 
     //Getter
     public double getAmbientLight() {
-        return ambientLight;
+        return this.ambientLight;
     }
 
     public double getLightTransmissionRate() {
-        return LIGHT_TRANSMISSION_RATE;
+        return this.LIGHT_TRANSMISSION_RATE;
     }
 
     //Setter
