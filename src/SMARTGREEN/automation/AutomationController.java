@@ -1,4 +1,19 @@
 package SMARTGREEN.automation;
 
-public class AutomationController {
+
+   public class AutomationController {
+}
+
+
+
+
+
+    }
+
+
+
+
+
+
+
 }

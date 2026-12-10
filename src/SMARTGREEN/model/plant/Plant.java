@@ -125,7 +125,7 @@ public class Plant {
     public static final double SOIL_MOISTURE_MAX = 100.0;
 
     public static final double LIGHT_MIN = 0.0;
-    public static final double LIGHT_MAX = 100.000;
+    public static final double LIGHT_MAX = 100000.0;
 
 
 
