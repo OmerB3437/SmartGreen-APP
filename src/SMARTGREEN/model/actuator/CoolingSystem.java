@@ -1,30 +1,40 @@
 package SMARTGREEN.model.actuator;
 
-import GREENSMART.model.greenhouse.Greenhouse;
+import SMARTGREEN.model.greenhouse.Greenhouse;
 
-public class CoolingSystem extends GREENSMART.model.actuator.Actuator {
-    double coolingRate ;
+public class CoolingSystem extends Actuator {
+    private double coolingRate;
 
-    public CoolingSystem(String id,int powerLevel,boolean isOn,double coolingRate){
-        super(id,powerLevel,false);
-        this.coolingRate=coolingRate;}
-    public void applyEffect(Greenhouse greenhouse){
-        if(greenhouse == null){
+    public CoolingSystem(String id, int powerLevel, boolean isOn, double coolingRate) {
+        super(id, powerLevel, isOn);
+        this.coolingRate = coolingRate;
+    }
+
+    @Override
+    public void applyEffect(Greenhouse greenhouse) {
+        if (greenhouse == null) {
             return;
         }
-        greenhouse.temperature=32.0;//Sensörden istenecek düzenleme lazım
-        if(greenhouse.temperature>25.0){
-            isOn=true;
-        }else if(greenhouse.temperature<22.0){
-            isOn=false;
-        }
-        if(isOn){
-            greenhouse.temperature=greenhouse.temperature- coolingRate;
+
+        // Sensör verisi bağlanana kadar geçici test sıcaklığı
+        greenhouse.temperature = 32.0;
+
+        if (greenhouse.temperature > 25.0) {
+            turnOn();
+        } else if (greenhouse.temperature < 22.0) {
+            turnOff();
         }
 
+        if (isOn()) {
+            greenhouse.temperature = greenhouse.temperature - coolingRate;
+        }
+    }
+
+    public double getCoolingRate() {
+        return coolingRate;
+    }
+
+    public void setCoolingRate(double coolingRate) {
+        this.coolingRate = coolingRate;
     }
 }
-
-
-
-

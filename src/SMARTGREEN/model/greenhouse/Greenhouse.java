@@ -1,4 +1,4 @@
-package GREENSMART.model.greenhouse;
+package SMARTGREEN.model.greenhouse;
 
 public class Greenhouse {
     public double temperature;

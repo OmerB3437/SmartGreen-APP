@@ -1,26 +1,37 @@
-package GREENSMART.model.actuator;
+package SMARTGREEN.model.actuator;
 
-import GREENSMART.model.greenhouse.Greenhouse;
+import SMARTGREEN.model.greenhouse.Greenhouse;
 
-public class VentilationSystem extends GREENSMART.model.actuator.Actuator {
-    double ventilationRate;
+public class VentilationSystem extends Actuator {
+    private double ventilationRate;
 
-    public VentilationSystem(String id,int powerLevel,boolean isOn,double ventilationRate){
-        super(id,powerLevel,isOn);
-        this.ventilationRate=ventilationRate;
+    public VentilationSystem(String id, int powerLevel, boolean isOn, double ventilationRate) {
+        super(id, powerLevel, isOn);
+        this.ventilationRate = ventilationRate;
     }
 
     @Override
     public void applyEffect(Greenhouse greenhouse) {
-        if(greenhouse==null){
+        if (greenhouse == null) {
             return;
-        }if(greenhouse.ventilationLevel<=10.0){
+        }
+
+        if (greenhouse.ventilationLevel <= 10.0) {
             turnOn();
-        } else if (greenhouse.ventilationLevel>=50.0) {
+        } else if (greenhouse.ventilationLevel >= 50.0) {
             turnOff();
-        }if(isOn()){
-            greenhouse.ventilationLevel+=ventilationRate;
+        }
+
+        if (isOn()) {
+            greenhouse.ventilationLevel += ventilationRate;
         }
     }
-}
 
+    public double getVentilationRate() {
+        return ventilationRate;
+    }
+
+    public void setVentilationRate(double ventilationRate) {
+        this.ventilationRate = ventilationRate;
+    }
+}
