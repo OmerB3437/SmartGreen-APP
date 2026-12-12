@@ -6,22 +6,22 @@ import java.time.LocalDate;
 
 public class GrowthRecord {
     private final LocalDate date;
-    private final double heihgtCm;
-    private final double temparature;
+    private final double heightcm;
+    private final double temperature;
     private final double airHumidity;
     private final double soilMoistre;
     private final double light;
 
 
-    public GrowthRecord(LocalDate date, double heihgtCm, double temparature, double airHumidity, double soilMoistre, double light) {
+    public GrowthRecord(LocalDate date, double heihgtCm, double temperature, double airHumidity, double soilMoistre, double light) {
 
         if (date == null) {
             throw new IllegalArgumentException("Zaman damgası bos olamaz");
         }
-        if (heightCm < 0) {
+        if (heightcm < 0) {
             throw new IllegalArgumentException("Boy negatif olamaz");
         }
-        if (temparature < Plant.TEMP_MIN || temparature > Plant.TEMP_MAX) {
+        if (temperature < Plant.TEMP_MIN || temperature > Plant.TEMP_MAX) {
             throw new IllegalArgumentException("Gecersiz sıcaklık degeri");
         }
         if (airHumidity < Plant.HUMIDITY_MIN || airHumidity > Plant.HUMIDITY_MAX) {
@@ -34,8 +34,8 @@ public class GrowthRecord {
             throw new IllegalArgumentException("Gecersiz ısık degeri");
         }
         this.date= date;
-        this.heightcm= heightCm;
-        this.temparature=temparature;
+        this.heightcm= heightcm;
+        this.temperature =temperature;
         this.airHumidity=airHumidity;
         this.soilMoistre=soilMoistre;
         this.light=light;
@@ -45,10 +45,10 @@ public class GrowthRecord {
         return date;
     }
     public double getHeihght(){
-        return HeightCm;
+        return heightcm;
     }
-    public double getTemparature(){
-        return temparature;
+    public double getTemperature(){
+        return temperature;
     }
     public double getairHumidity(){
         return airHumidity;
@@ -61,7 +61,7 @@ public class GrowthRecord {
     }
    @Override
     public String toString(){
-        return date +"| boy: " + heightCm +"cm,sıcaklık:" +temparature + "°C, hava nemi: % " +airHumidity+", toprak nemi:% " +soilMoistre +", ışık" +light+"lux";
+        return date +"| boy: " + heightcm +"cm,sıcaklık:" +temperature + "°C, hava nemi: % " +airHumidity+", toprak nemi:% " +soilMoistre +", ışık" +light+"lux";
    }
 }
 
