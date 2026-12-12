@@ -1,8 +1,10 @@
 package SMARTGREEN.app;
 
+import SMARTGREEN.model.greenhouse.Greenhouse;
 import SMARTGREEN.model.sensor.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args){
@@ -38,6 +40,28 @@ public class Main {
                         sensor.getUnit());
             }
             System.out.println();
+        }
+    }
+    public void read() {
+        Scanner scanner = new Scanner(System.in);
+        Greenhouse greenhouse = new Greenhouse();
+
+        System.out.println("Güncel sıcaklık girin:");
+        greenhouse.temperature = scanner.nextDouble();
+        if (greenhouse.temperature >= 15.0 && greenhouse.temperature <= 30.0) {
+            System.out.println("Sıcaklık güvenli aralıkta");
+        } else {
+            System.out.println("Sıcaklık güvenli aralıkta değil uyarı çalışsın");
+        }
+
+        System.out.println("Güncel su oranı nedir:");
+        greenhouse.soilMoisture = scanner.nextDouble();
+        if (greenhouse.soilMoisture >= 30.0 && greenhouse.soilMoisture <= 70.0) {
+            System.out.println("Su yeterli");
+        } else if (greenhouse.soilMoisture > 70.0) {
+            System.out.println("Su fazla uyarı çalışsın");
+        } else {
+            System.out.println("Su az sulama sistemi açılsın");
         }
     }
 }
