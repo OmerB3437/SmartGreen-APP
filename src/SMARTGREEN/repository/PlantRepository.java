@@ -20,23 +20,18 @@ public class PlantRepository {
       public void remove(Plant plant){
           plants.remove(plant);
       }
-      public Plant findByName(String name){
-          for(Plant plant : plants){
-              if(plant.getName().equalsIgnoreCase(name)) {
+      public Plant findByName(String name) {
+          for (Plant plant : plants) {
+              if (plant.getName().equalsIgnoreCase(name)) {
                   return plant;
               }
           }
-      }
-         return null;
 
+          return null;
+      }
           public List<Plant>  getAll(){
               return new ArrayList<>(plants);
           }
-
-
-
-
-      }
 
 
 

@@ -40,7 +40,7 @@ public class SensorService {
      * @return sensör listesi
      */
     public List<Sensor> getAllSensors() {
-        return sensorRepository.getAll();
+        return sensorRepository.getAllSensors();
     }
 
     /**
