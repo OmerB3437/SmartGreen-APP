@@ -20,8 +20,11 @@ public class ManualControlService {
 
     // Aktüatörü isme göre bulur, yoksa hata verir
     public Actuator findActuator(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Actuator name cannot be null or blank.");
+        }
         for (Actuator actuator : actuators) {
-            if (actuator.getName().equalsIgnoreCase(name)) {
+            if (actuator.getName()!= null && actuator.getName().equalsIgnoreCase(name)) {
                 return actuator;
             }
         }

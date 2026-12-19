@@ -50,7 +50,7 @@ public class Plant {
         minIdealSoilMoisture <= maxIdealSoilMoisture) {
 
             this.minIdealSoilMoisture = minIdealSoilMoisture;
-            this.maxIdealSoilMoisture =maxIdealSoilMoisture
+            this.maxIdealSoilMoisture =maxIdealSoilMoisture;
         } else {
             System.out.println("Toprak nem degeri hatali");
         }

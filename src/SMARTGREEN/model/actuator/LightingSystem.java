@@ -5,8 +5,8 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 public class LightingSystem extends Actuator {
     private double lightRate;
 
-    public LightingSystem(String id, int powerLevel, boolean isOn, double lightRate) {
-        super(id, powerLevel, isOn);
+    public LightingSystem(String id, boolean isOn, double lightRate) {
+        super(id, isOn);
         this.lightRate = lightRate;
     }
 

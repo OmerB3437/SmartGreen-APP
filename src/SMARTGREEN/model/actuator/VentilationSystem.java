@@ -5,8 +5,8 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 public class VentilationSystem extends Actuator {
     private double ventilationRate;
 
-    public VentilationSystem(String id, int powerLevel, boolean isOn, double ventilationRate) {
-        super(id, powerLevel, isOn);
+    public VentilationSystem(String id, boolean isOn, double ventilationRate) {
+        super(id, isOn);
         this.ventilationRate = ventilationRate;
     }
 

@@ -50,11 +50,15 @@ public class SensorService {
      * @throws IllegalArgumentException bu isimde sensör yoksa
      */
     public Sensor findSensor(String name) {
-        Sensor sensor = sensorRepository.findByName(name);
-        if (sensor == null) {
-            throw new IllegalArgumentException("Sensor not found: " + name);
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Sensor name cannot be null or blank.");
         }
-        return sensor;
+        for (Sensor sensor : sensorRepository.getAll()) {
+            if (name.equalsIgnoreCase(sensor.getName())) {
+                return sensor;
+            }
+        }
+        throw new IllegalArgumentException("Sensor not found: " + name);
     }
 
     /**

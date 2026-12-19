@@ -1,5 +1,6 @@
 package SMARTGREEN.app;
 
+import SMARTGREEN.model.actuator.*;
 import SMARTGREEN.model.greenhouse.Greenhouse;
 import SMARTGREEN.model.sensor.*;
 import java.util.ArrayList;
@@ -41,27 +42,83 @@ public class Main {
             }
             System.out.println();
         }
+        read();
     }
-    public void read() {
+    public static void read() {
         Scanner scanner = new Scanner(System.in);
         Greenhouse greenhouse = new Greenhouse();
-
+        HeatingSystem heater = new HeatingSystem("HEAT-01", false, 1.5);
+        CoolingSystem cooler = new CoolingSystem("COOL-01", false, 2.0);
+        IrrigationSystem watering = new IrrigationSystem("WATER-01",false,3.0);
+        VentilationSystem ventilation =new VentilationSystem("VENTILATION-01",false,4.0);
+        LightingSystem lighting =new LightingSystem("LIGHT-01",false,2.5);
+        //sıcaklık
         System.out.println("Güncel sıcaklık girin:");
         greenhouse.temperature = scanner.nextDouble();
         if (greenhouse.temperature >= 15.0 && greenhouse.temperature <= 30.0) {
             System.out.println("Sıcaklık güvenli aralıkta");
-        } else {
+            if(heater.isOn()){
+                heater.turnOff();
+            }if(cooler.isOn()){
+                cooler.turnOff();
+            }
+        } else if(greenhouse.temperature>30) {
             System.out.println("Sıcaklık güvenli aralıkta değil uyarı çalışsın");
+            cooler.turnOn();
+            cooler.applyEffect(greenhouse);
+        }else{
+            System.out.println("sıcaklık güvenli aralıkta değil");
+            heater.turnOn();
+            heater.applyEffect(greenhouse);
         }
-
+        //sulama
         System.out.println("Güncel su oranı nedir:");
         greenhouse.soilMoisture = scanner.nextDouble();
         if (greenhouse.soilMoisture >= 30.0 && greenhouse.soilMoisture <= 70.0) {
             System.out.println("Su yeterli");
+            if(watering.isOn()){
+               watering.turnOff();
+            }
         } else if (greenhouse.soilMoisture > 70.0) {
-            System.out.println("Su fazla uyarı çalışsın");
+            System.out.println("Su fazla uyarı");
         } else {
             System.out.println("Su az sulama sistemi açılsın");
+            watering.turnOn();
+            watering.applyEffect(greenhouse);
         }
+        //ışıklandıma
+        System.out.println("Işık miktarı nedir?");
+        greenhouse.lightLevel=scanner.nextDouble();
+        if(greenhouse.lightLevel>=100&& greenhouse.lightLevel<=300){
+            System.out.println("Işık yeterli");
+            lighting.turnOff();
+    }else if(greenhouse.lightLevel<100){
+            System.out.println("Işık az ışıklandırma açılsın");
+            lighting.turnOn();
+            lighting.applyEffect(greenhouse);
+        }else{
+            System.out.println("Işık fazla uyarı verilsin");
+            lighting.turnOff();
+        }
+        //havalandırma
+        System.out.println("Hava miktarı nedir?");
+        greenhouse.ventilationLevel=scanner.nextDouble();
+        if(greenhouse.ventilationLevel>=100&& greenhouse.ventilationLevel<=300){
+            System.out.println("Hava yeterli");
+            ventilation.turnOff();
+        }else if(greenhouse.ventilationLevel<100){
+            System.out.println("Hava az havalandırma açılsın");
+            ventilation.turnOn();
+            ventilation.applyEffect(greenhouse);
+        }else{
+            System.out.println("Hava fazla uyarı verilsin");
+            ventilation.turnOff();
+        }
+        System.out.printf("Güncel Durum -> Sıcaklık: %.2f | Nem: %.2f | Işık: %.2f | Hava: %.2f%n",
+                greenhouse.temperature, greenhouse.soilMoisture,
+                greenhouse.lightLevel, greenhouse.ventilationLevel);
+
+        scanner.close();
+
     }
 }
