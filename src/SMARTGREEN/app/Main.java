@@ -89,10 +89,10 @@ public class Main {
         //ışıklandıma
         System.out.println("Işık miktarı nedir?");
         greenhouse.lightLevel=scanner.nextDouble();
-        if(greenhouse.lightLevel>=100&& greenhouse.lightLevel<=300){
+        if(greenhouse.lightLevel>=300&& greenhouse.lightLevel<=500){
             System.out.println("Işık yeterli");
             lighting.turnOff();
-    }else if(greenhouse.lightLevel<100){
+    }else if(greenhouse.lightLevel<300){
             System.out.println("Işık az ışıklandırma açılsın");
             lighting.turnOn();
             lighting.applyEffect(greenhouse);
@@ -103,7 +103,7 @@ public class Main {
         //havalandırma
         System.out.println("Hava miktarı nedir?");
         greenhouse.ventilationLevel=scanner.nextDouble();
-        if(greenhouse.ventilationLevel>=100&& greenhouse.ventilationLevel<=300){
+        if(greenhouse.ventilationLevel>=10&& greenhouse.ventilationLevel<=50){
             System.out.println("Hava yeterli");
             ventilation.turnOff();
         }else if(greenhouse.ventilationLevel<100){

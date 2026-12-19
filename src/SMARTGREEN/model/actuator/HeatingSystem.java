@@ -7,24 +7,25 @@ public class HeatingSystem extends Actuator {
 
     public HeatingSystem(String id, boolean isOn, double heatingRate) {
         super(id,isOn);
-        this.heatingRate = heatingRate;
+        this.heatingRate = Math.max(0.0, heatingRate);
     }
 
     @Override
     public void applyEffect(Greenhouse greenhouse) {
-        if (heatingRate<=0) {
-            return;
+        if (greenhouse == null) {
+            return;}
+            if (isOn() && heatingRate > 0) {
+                greenhouse.temperature += heatingRate;
+            }
         }
-        if (isOn()) {
-            greenhouse.temperature += heatingRate;
-        }
-    }
+
 
     public double getHeatingRate() {
         return heatingRate;
     }
 
     public void setHeatingRate(double heatingRate) {
-        this.heatingRate = heatingRate;
+        this.heatingRate = Math.max(0.0, heatingRate);
     }
-}
+
+        }

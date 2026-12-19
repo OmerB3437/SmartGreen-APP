@@ -7,6 +7,9 @@ public abstract class Actuator {
     protected boolean isOn;
 
     public Actuator(String id, boolean isOn) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Actuator id cannot be null or blank.");
+        }
         this.id = id;
         this.isOn = isOn;
     }

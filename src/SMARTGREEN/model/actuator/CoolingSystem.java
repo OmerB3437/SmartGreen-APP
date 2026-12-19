@@ -9,24 +9,20 @@ public class CoolingSystem extends Actuator {
         super(id, isOn);
         this.coolingRate = coolingRate;
     }
+    @Override
 public void turnOn(){
-        super.turnOn();;
+        super.turnOn();
         System.out.println("["+id+"]Soğutucu açıldı");
-}
+     }
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null) {
             return;
         }
-        if (greenhouse.temperature > 25.0) {
-            turnOn();
-        } else if (greenhouse.temperature < 22.0) {
-            turnOff();
-        }
-
         if (isOn()) {
             greenhouse.temperature -= coolingRate;
         }
+
     }
 
     public double getCoolingRate() {
@@ -34,6 +30,6 @@ public void turnOn(){
     }
 
     public void setCoolingRate(double coolingRate) {
-        this.coolingRate = coolingRate;
+        this.coolingRate = Math.max(0.0,coolingRate);
     }
 }

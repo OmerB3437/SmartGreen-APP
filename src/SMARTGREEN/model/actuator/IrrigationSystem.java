@@ -4,8 +4,8 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 
 public class IrrigationSystem extends Actuator {
     private double irrigationAmount;
-    private double minMoisture = 30.0;
-    private double maxMoisture = 70.0;
+    private double minMoisture ;
+    private double maxMoisture ;
     private double usedWater;
 
     public IrrigationSystem(String id, boolean isOn, double irrigationAmount) {

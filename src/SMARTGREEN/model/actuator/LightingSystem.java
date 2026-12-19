@@ -7,7 +7,7 @@ public class LightingSystem extends Actuator {
 
     public LightingSystem(String id, boolean isOn, double lightRate) {
         super(id, isOn);
-        this.lightRate = lightRate;
+        this.lightRate = Math.max(0.0, lightRate);
     }
 
     @Override
@@ -15,13 +15,6 @@ public class LightingSystem extends Actuator {
         if (greenhouse == null) {
             return;
         }
-
-        if (greenhouse.lightLevel <= 300) {
-            turnOn();
-        } else if (greenhouse.lightLevel >= 500) {
-            turnOff();
-        }
-
         if (isOn()) {
             greenhouse.lightLevel += lightRate;
         }
@@ -32,6 +25,6 @@ public class LightingSystem extends Actuator {
     }
 
     public void setLightRate(double lightRate) {
-        this.lightRate = lightRate;
+        this.lightRate = Math.max(0.0, lightRate);
     }
 }
