@@ -4,16 +4,23 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
 
+/**
+ * SMARTGREEN projesi için metin tabanlı kullanıcı arayüzü.
+ * Doğrudan domain sınıflarına değil, GreenhouseContext arayüzüne delege eder.
+ */
 public class ConsoleMenu {
+    // Tek seferde başlatılan varsayılan simülasyon adım sayısı
     private static final int DEFAULT_SIMULATION_STEPS = 5;
 
     private final Scanner scanner;
     private final GreenhouseContext greenhouse;
 
+    // Varsayılan System.in okuyucusu ile kurucu
     public ConsoleMenu(GreenhouseContext greenhouse) {
         this(greenhouse, new Scanner(System.in));
     }
 
+    // Test edilebilirlik ve dış Scanner enjeksiyonu için kurucu
     public ConsoleMenu(GreenhouseContext greenhouse, Scanner scanner) {
         if (greenhouse == null) {
             throw new IllegalArgumentException("greenhouse null olamaz.");
@@ -22,6 +29,7 @@ public class ConsoleMenu {
         this.scanner = Objects.requireNonNull(scanner, "scanner null olamaz.");
     }
 
+    // Ana menü döngüsünü başlatır; 0 seçilene kadar devam eder
     public void start() {
         boolean running = true;
 
@@ -63,6 +71,7 @@ public class ConsoleMenu {
         System.out.println("===============================");
     }
 
+    // Güncel ortam verilerini ekrana basar
     private void showStatus() {
         System.out.println("\n--- Sera Durumu ---");
         System.out.printf("Sıcaklık      : %.2f °C%n", greenhouse.getTemperature());
@@ -71,6 +80,7 @@ public class ConsoleMenu {
         System.out.printf("Havalandırma  : %.2f%n", greenhouse.getVentilationLevel());
     }
 
+    // Aktüatör seçimi ve aç/kapat komutlarını doğrular
     private void manualActuatorMenu() {
         while (true) {
             System.out.println("\n--- Aktüatör Kontrolü ---");
@@ -90,6 +100,7 @@ public class ConsoleMenu {
                 continue;
             }
 
+            // 1 ve 2 dışındaki değerler kapatma sayılmaz, tekrar sorulur
             int action = readInt("1 - Aç | 2 - Kapat: ");
             if (action != 1 && action != 2) {
                 System.out.println("Geçersiz seçim! Sadece 1 (Aç) veya 2 (Kapat) girin.");
@@ -100,6 +111,7 @@ public class ConsoleMenu {
         }
     }
 
+    // Kullanıcıdan tüm sera ortam değerlerini manuel alır
     private void manualEnvironmentMenu() {
         System.out.println("\n--- Manuel Sera Değerleri ---");
         double temp = readDouble("Sıcaklık (°C): ");
@@ -121,6 +133,7 @@ public class ConsoleMenu {
         greenhouse.addGrowthRecord(heightCm);
     }
 
+    // Sensör listeleme ve anlık okuma alt menüsü
     private void sensorMenu() {
         System.out.println("\n--- Sensör İşlemleri ---");
         System.out.println("1. Sensörleri Listele");
@@ -144,6 +157,7 @@ public class ConsoleMenu {
         }
     }
 
+    // Çoklu veya tek adımlı simülasyon alt menüsü
     private void simulationMenu() {
         System.out.println("\n--- Simülasyon ---");
         System.out.println("1. Simülasyonu Başlat (" + DEFAULT_SIMULATION_STEPS + " adım)");
@@ -157,6 +171,7 @@ public class ConsoleMenu {
         }
     }
 
+    // Olay kayıtlarını ve özet raporu listeler
     private void showReportAndEvents() {
         System.out.println("\n--- Uyarılar ve Rapor ---");
         List<String> logs = greenhouse.getEventLogs();
@@ -173,6 +188,7 @@ public class ConsoleMenu {
         }
     }
 
+    // EOF durumunda güvenli çıkış için 0 döndüren tam sayı okuyucu
     private int readInt(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -188,6 +204,7 @@ public class ConsoleMenu {
         }
     }
 
+    // Virgül ve nokta ayıracını destekleyen ondalık okuyucu
     private double readDouble(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -203,6 +220,7 @@ public class ConsoleMenu {
         }
     }
 
+    // Konsol menüsünün sera modeli ve servislerle haberleşme sözleşmesi
     public interface GreenhouseContext {
         double getTemperature();
         double getSoilMoisture();
