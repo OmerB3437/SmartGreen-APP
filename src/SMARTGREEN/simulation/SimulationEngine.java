@@ -85,18 +85,16 @@ public class SimulationEngine {
         System.out.println("\n--- Simulation Step ---");
 
         // 1. Aktif sensörlerin güncel değerleri okunur.
-        for (Sensor sensor : sensorService.getAllSensors()) {
+        // Yalnızca aktif sensörler getirilir ve ölçümleri okunur.
+        for (Sensor sensor : sensorService.getActiveSensors()) {
 
-            if (sensor.isSensorActive()) {
+        double value = sensorService.readSensor(sensor);
 
-                double value = sensorService.readSensor(sensor);
-
-                System.out.println(
-                        sensor.getName() + ": "
-                                + value + " " + sensor.getUnit()
-                );
-            }
-        }
+        System.out.println(
+            sensor.getName() + ": "
+                    + value + " " + sensor.getUnit()
+        );
+    }
 
         // 2. Açık olan aktüatörler sera üzerindeki etkilerini uygular.
         for (Actuator actuator : actuators) {
