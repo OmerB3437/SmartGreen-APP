@@ -5,21 +5,24 @@ import SMARTGREEN.repository.PlantRepository;
 
 import java.util.List;
 
-// Bitki işlemlerini yöneten servis (ekleme, silme, bulma, listeleme)
+// Bitki işlemlerini yöneten servis (ekleme, silme, bulma, listeleme).
+// Veriyi kendisi tutmaz; tüm işlemler için PlantRepository'yi kullanır.
 public class PlantService {
 
     private final PlantRepository plantRepository; // bitki deposu
 
     public PlantService(PlantRepository plantRepository) {
+        if (plantRepository == null) {
+            throw new IllegalArgumentException("PlantRepository cannot be null.");
+        }
         this.plantRepository = plantRepository;
     }
 
-    // Yeni bitki ekler, null ise hata verir
+    // Yeni bitki ekler; depo false döndürürse (null, isimsiz veya aynı isim) hata verir
     public void addPlant(Plant plant) {
-        if (plant == null) {
-            throw new IllegalArgumentException("Plant cannot be null.");
+        if (!plantRepository.add(plant)) {
+            throw new IllegalArgumentException("Plant is null, has no name or already exists.");
         }
-        plantRepository.add(plant);
     }
 
     // Overloading: birden fazla bitkiyi tek seferde ekler
@@ -31,8 +34,10 @@ public class PlantService {
 
     // Bitkiyi isme göre siler
     public void removePlant(String name) {
-        Plant plant = findPlant(name);
-        plantRepository.remove(plant);
+        Plant plant = findPlant(name); // bulunamazsa findPlant hata verir
+        if (!plantRepository.remove(plant)) {
+            throw new IllegalArgumentException("Plant could not be removed: " + name);
+        }
     }
 
     // Bitkiyi isme göre bulur, yoksa hata verir
