@@ -7,5 +7,6 @@ public class Greenhouse {
     public double ventilationLevel;
     public double soilMoisture;
     public double humidity;
+    public int stepCount ;
 
 }
