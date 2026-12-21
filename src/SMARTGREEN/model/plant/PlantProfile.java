@@ -1,6 +1,6 @@
 package SMARTGREEN.model.plant;
+
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -8,17 +8,17 @@ import java.util.List;
 import java.util.Map;
 
 public class PlantProfile {
-   private final int profilID;
-   private String profilName;
+   private final int profileId;
+   private String profileName;
    private Plant plant;       // profilin hangi bitki türüne ait olduğunu tutar
    private LocalDate plantingDate;  // bitkinin ekildiği tarihi tutar
    private String location;     // bitkinin ekildiği konumu tutar
 
 
-public PlantProfile(int profilID, String profilName, Plant plant,LocalDate plantingDate,String location){
+public PlantProfile(int profileId, String profileName, Plant plant,LocalDate plantingDate,String location){
 
-    this.profilID=profilID;
-    this.profilName=profilName;
+    this.profileId=profileId;
+    this.profileName= profileName;
     this.plant=plant;
     this.plantingDate=plantingDate;
     this.location=location;
@@ -26,24 +26,26 @@ public PlantProfile(int profilID, String profilName, Plant plant,LocalDate plant
     this.records =new ArrayList();
 }
 
-public String getProfilName(){
-    return this.profilName;
+public String getProfileName(){
+    return profileName;
 }
-public int getProfilID(){return this.profilID;}
 public Plant getPlant(){
-    return this.plant;
+    return plant;
 }
 public LocalDate getPlantingDate(){
-    return this.plantingDate;
+    return plantingDate;
 }
-public String getLocation(){
-    return this.location;
+public String getlocation(){
+    return location;
+}
+public int getProfileId(){
+    return profileId;
 }
 
-public void setProfilName(String profilName){
-    this.profilName=profilName;
+public void setProfilName(String profileName){
+    this.profileName=profileName;
 }
-public void setPlant(Plant plant){
+public  void setPlant(Plant plant){
     this.plant=plant;
 }
 public void setPlantingDate(LocalDate plantingDate){
@@ -55,6 +57,7 @@ public void setLocation(String location){
 
 
  private List<GrowthRecord> records;
+
 
 
  public void addRecord(GrowthRecord record){
@@ -78,10 +81,14 @@ public GrowthRecord getLatestRecord(){
          return null;
      }
      return records.get(records.size()-1);    // listenin sonundaki büyüme kaydını döndürür
-  }
 
-    public void clearRecords(){
-        records.clear();
+ public void clearRecords(){
+     records.clear();
     }
+
+
+
+
+ }
 
 }

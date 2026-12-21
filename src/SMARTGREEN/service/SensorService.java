@@ -5,51 +5,32 @@ import SMARTGREEN.repository.SensorRepository;
 
 import java.util.List;
 
-/**
- * SensorService, sensörlerle ilgili tüm işlemleri yapar (ekleme, bulma, okuma).
- * Konsol menüsü ile SensorRepository arasında köprü görevi görür,
- * böylece menü repository'ye doğrudan erişmez.
- */
-
+// Sensör işlemlerini yöneten servis (ekleme, bulma, okuma)
 public class SensorService {
 
-    // Sensörlerin saklandığı yer (kapsülleme: private alan)
-    private final SensorRepository sensorRepository;
+    private final SensorRepository sensorRepository; // sensör deposu
 
-    /**
-     * Servisi, kullanacağı repository ile oluşturur.
-     * @param sensorRepository sensörlerin saklandığı depo
-     */
     public SensorService(SensorRepository sensorRepository) {
         this.sensorRepository = sensorRepository;
     }
 
-    /**
-     * Sisteme yeni bir sensör ekler.
-     * @param sensor eklenecek sensör
-     * @throws IllegalArgumentException sensör null ise
-     */
+    // Yeni sensör ekler, null ise hata verir
     public void addSensor(Sensor sensor) {
         if (sensor == null) {
             throw new IllegalArgumentException("Sensor cannot be null.");
         }
-        sensorRepository.addSensor(sensor);
+        // Aynı id'li sensör varsa depo false döndürür
+        if (!sensorRepository.addSensor(sensor)) {
+            throw new IllegalArgumentException("Sensor already exists: " + sensor.getId());
+        }
     }
 
-    /**
-     * Sistemdeki tüm sensörleri döndürür.
-     * @return sensör listesi
-     */
+    // Tüm sensörleri döndürür
     public List<Sensor> getAllSensors() {
         return sensorRepository.getAllSensors();
     }
 
-    /**
-     * Sensörü ismine göre bulur.
-     * @param name sensör adı
-     * @return bulunan sensör
-     * @throws IllegalArgumentException bu isimde sensör yoksa
-     */
+    // Sensörü isme göre bulur, yoksa hata verir
     public Sensor findSensor(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Sensor name cannot be null or blank.");
@@ -62,22 +43,21 @@ public class SensorService {
         throw new IllegalArgumentException("Sensor not found: " + name);
     }
 
-    /**
-     * Sensörden ismine göre yeni bir ölçüm alır.
-     * @param name sensör adı
-     * @return yeni ölçülen değer
-     */
+    // Sensörü id'ye göre bulur, yoksa hata verir
+    public Sensor findSensorById(String id) {
+        Sensor sensor = sensorRepository.findByID(id);
+        if (sensor == null) {
+            throw new IllegalArgumentException("Sensor not found: " + id);
+        }
+        return sensor;
+    }
+
+    // İsme göre yeni ölçüm alır
     public double readSensor(String name) {
         return readSensor(findSensor(name));
     }
 
-    /**
-     * Aşırı yüklenmiş (overloading) versiyon: sensörden yeni bir ölçüm alır.
-     * Çok biçimlilik (polymorphism): readValue(), her sensör tipinin (Sıcaklık, Nem...)
-     * kendi calculateNextValue() metodunu çalıştırır.
-     * @param sensor okunacak sensör
-     * @return yeni ölçülen değer
-     */
+    // Overloading: sensör nesnesinden yeni ölçüm alır (polymorphism)
     public double readSensor(Sensor sensor) {
         if (sensor == null) {
             throw new IllegalArgumentException("Sensor cannot be null.");
@@ -85,10 +65,7 @@ public class SensorService {
         return sensor.readValue();
     }
 
-    /**
-     * Tüm sensörlerin güncel durumunu konsola yazdırır.
-     * Sensor sınıfındaki toString() metodunu kullanır (değeri değiştirmez).
-     */
+    // Tüm sensörlerin durumunu yazdırır
     public void printAllReadings() {
         List<Sensor> sensors = getAllSensors();
         if (sensors.isEmpty()) {
@@ -100,16 +77,12 @@ public class SensorService {
         }
     }
 
-    //Servisin kısa özetini konsola yazdırır.
-     
+    // Toplam sensör sayısını yazdırır
     public void printSummary() {
         System.out.println("[Sensor Service] Total sensors: " + getAllSensors().size());
     }
 
-    //  Nesne yazdırıldığında servis adını gösterir.
-   //  Object sınıfındaki toString() metodunu ezer (overriding).
-   //   @return servis adı
-     
+    // Overriding: servis adını döndürür
     @Override
     public String toString() {
         return "Sensor Service";
