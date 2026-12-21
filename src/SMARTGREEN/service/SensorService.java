@@ -5,78 +5,69 @@ import SMARTGREEN.repository.SensorRepository;
 
 import java.util.List;
 
-/**
- * SensorService, sensörlerle ilgili tüm işlemleri yapar (ekleme, bulma, okuma).
- * Konsol menüsü ile SensorRepository arasında köprü görevi görür,
- * böylece menü repository'ye doğrudan erişmez.
- */
+// Sensör işlemlerini yöneten servis.
+// Veriyi kendisi tutmaz; tüm işlemler için SensorRepository'yi kullanır,
+// sadece hatalı durumları anlaşılır hata mesajına çevirir.
 public class SensorService {
 
-    // Sensörlerin saklandığı yer (kapsülleme: private alan)
-    private final SensorRepository sensorRepository;
+    private final SensorRepository sensorRepository; // sensör deposu
 
-    /**
-     * Servisi, kullanacağı repository ile oluşturur.
-     * @param sensorRepository sensörlerin saklandığı depo
-     */
     public SensorService(SensorRepository sensorRepository) {
+        if (sensorRepository == null) {
+            throw new IllegalArgumentException("SensorRepository cannot be null.");
+        }
         this.sensorRepository = sensorRepository;
     }
 
-    /**
-     * Sisteme yeni bir sensör ekler.
-     * @param sensor eklenecek sensör
-     * @throws IllegalArgumentException sensör null ise
-     */
+    // Yeni sensör ekler; depo false döndürürse (null veya aynı id) hata verir
     public void addSensor(Sensor sensor) {
-        if (sensor == null) {
-            throw new IllegalArgumentException("Sensor cannot be null.");
+        if (!sensorRepository.addSensor(sensor)) {
+            throw new IllegalArgumentException("Sensor is null or already exists.");
         }
-        sensorRepository.add(sensor);
     }
 
-    /**
-     * Sistemdeki tüm sensörleri döndürür.
-     * @return sensör listesi
-     */
+    // Sensörü id'ye göre siler; bulunamazsa hata verir
+    public void removeSensor(String id) {
+        if (!sensorRepository.removeSensor(id)) {
+            throw new IllegalArgumentException("Sensor not found: " + id);
+        }
+    }
+
+    // Sensörü id'ye göre bulur, yoksa hata verir
+    public Sensor findSensor(String id) {
+        Sensor sensor = sensorRepository.findByID(id);
+        if (sensor == null) {
+            throw new IllegalArgumentException("Sensor not found: " + id);
+        }
+        return sensor;
+    }
+
+    // Tüm sensörleri döndürür
     public List<Sensor> getAllSensors() {
         return sensorRepository.getAllSensors();
     }
 
-    /**
-     * Sensörü ismine göre bulur.
-     * @param name sensör adı
-     * @return bulunan sensör
-     * @throws IllegalArgumentException bu isimde sensör yoksa
-     */
-    public Sensor findSensor(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Sensor name cannot be null or blank.");
-        }
-        for (Sensor sensor : sensorRepository.getAll()) {
-            if (name.equalsIgnoreCase(sensor.getName())) {
-                return sensor;
-            }
-        }
-        throw new IllegalArgumentException("Sensor not found: " + name);
+    // Sadece aktif sensörleri döndürür
+    public List<Sensor> getActiveSensors() {
+        return sensorRepository.getActiveSensors();
     }
 
-    /**
-     * Sensörden ismine göre yeni bir ölçüm alır.
-     * @param name sensör adı
-     * @return yeni ölçülen değer
-     */
-    public double readSensor(String name) {
-        return readSensor(findSensor(name));
+    // Belirli bir bölgedeki sensörleri döndürür
+    public List<Sensor> getSensorsByLocation(String location) {
+        return sensorRepository.getSensorsByLocation(location);
     }
 
-    /**
-     * Aşırı yüklenmiş (overloading) versiyon: sensörden yeni bir ölçüm alır.
-     * Çok biçimlilik (polymorphism): readValue(), her sensör tipinin (Sıcaklık, Nem...)
-     * kendi calculateNextValue() metodunu çalıştırır.
-     * @param sensor okunacak sensör
-     * @return yeni ölçülen değer
-     */
+    // Tüm aktif sensörlerden yeni ölçüm alır
+    public void updateAllActiveSensors() {
+        sensorRepository.updateAllActiveSensor();
+    }
+
+    // id'ye göre sensörden yeni ölçüm alır
+    public double readSensor(String id) {
+        return readSensor(findSensor(id));
+    }
+
+    // Overloading: sensör nesnesinden yeni ölçüm alır (polymorphism)
     public double readSensor(Sensor sensor) {
         if (sensor == null) {
             throw new IllegalArgumentException("Sensor cannot be null.");
@@ -84,10 +75,7 @@ public class SensorService {
         return sensor.readValue();
     }
 
-    /**
-     * Tüm sensörlerin güncel durumunu konsola yazdırır.
-     * Sensor sınıfındaki toString() metodunu kullanır (değeri değiştirmez).
-     */
+    // Tüm sensörlerin durumunu yazdırır (Sensor.toString kullanılır)
     public void printAllReadings() {
         List<Sensor> sensors = getAllSensors();
         if (sensors.isEmpty()) {
@@ -99,18 +87,17 @@ public class SensorService {
         }
     }
 
-    //Servisin kısa özetini konsola yazdırır.
-     
+    // Toplam ve aktif sensör sayısını yazdırır
     public void printSummary() {
-        System.out.println("[Sensor Service] Total sensors: " + getAllSensors().size());
+        System.out.println("[Sensor Service] Total sensors: " + getAllSensors().size()
+                + ", active: " + getActiveSensors().size());
     }
 
-    //  Nesne yazdırıldığında servis adını gösterir.
-   //  Object sınıfındaki toString() metodunu ezer (overriding).
-   //   @return servis adı
-     
+    // Overriding: servis adını döndürür
     @Override
     public String toString() {
         return "Sensor Service";
     }
 }
+
+   

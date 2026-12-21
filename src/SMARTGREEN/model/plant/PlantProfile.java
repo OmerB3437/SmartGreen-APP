@@ -1,4 +1,5 @@
 package SMARTGREEN.model.plant;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,47 +8,50 @@ import java.util.List;
 import java.util.Map;
 
 public class PlantProfile {
-   private final int profileID;
-   private String profilName;
+   private final int profileId;
+   private String profileName;
    private Plant plant;       // profilin hangi bitki türüne ait olduğunu tutar
    private LocalDate plantingDate;  // bitkinin ekildiği tarihi tutar
    private String location;     // bitkinin ekildiği konumu tutar
 
 
-public PlantProfile(int profileID, String profilName, Plant plant,LocalDate plantingDate,String location){
+public PlantProfile(int profileId, String profileName, Plant plant,LocalDate plantingDate,String location){
 
-    this.profileID=profileID;
-    this.profilName=profilName;
+    this.profileId=profileId;
+    this.profileName= profileName;
     this.plant=plant;
     this.plantingDate=plantingDate;
-    this.location=location;;
+    this.location=location;
 
     this.records =new ArrayList();
 }
 
-public void getprofileName(){
-    return profilName;
+public String getProfileName(){
+    return this.profileName;
 }
-public void getplant(){
-    return plant;
+public Plant getPlant(){
+    return this.plant;
 }
-public void getPlantingDate(){
-    return plantingDate;
+public LocalDate getPlantingDate(){
+    return this.plantingDate;
 }
-public void getlocation(){
-    return location;
+public String getLocation(){
+    return this.location;
+}
+public int getProfileId(){
+    return this.profileId;
 }
 
-public void setProfilName(){
-    this.profilName=profilName;
+public void setProfileName(String profileName){
+    this.profileName=profileName;
 }
-public void setPlant(){
+public  void setPlant(Plant plant){
     this.plant=plant;
 }
-public void setPlantingDate(){
+public void setPlantingDate(LocalDate plantingDate){
     this.plantingDate=plantingDate;
 }
-public void setLocation(){
+public void setLocation(String location){
     this.location=location;
 }
 
@@ -72,19 +76,16 @@ public int getRecordCount(){
      return records.size();     // bitkinin büyüme kaydını döndürür
 }
 
-public GrowthRecord getLatestRecord(){
-     if(records.isEmpty()){
-         return null;
-     }
-     return records.get(records.size()-1);    // listenin sonundaki büyüme kaydını döndürür
+public GrowthRecord getLatestRecord() {
+    if (records.isEmpty()) {
+        return null;
+    }
+    return records.get(records.size() - 1);    // listenin sonundaki büyüme kaydını döndürür
+}
 
  public void clearRecords(){
      records.clear();
     }
 
-
-
-
  }
 
-}
