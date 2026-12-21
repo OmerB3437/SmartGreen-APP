@@ -1,26 +1,40 @@
 package SMARTGREEN.console;
 
+import SMARTGREEN.model.actuator.CoolingSystem;
+import SMARTGREEN.model.actuator.HeatingSystem;
+import SMARTGREEN.model.actuator.IrrigationSystem;
+import SMARTGREEN.model.actuator.LightingSystem;
+import SMARTGREEN.model.actuator.VentilationSystem;
+import SMARTGREEN.model.greenhouse.Greenhouse;
+import SMARTGREEN.model.plant.Cucumber;
+import SMARTGREEN.model.plant.Lettuce;
+import SMARTGREEN.model.plant.Pepper;
+import SMARTGREEN.model.plant.Plant;
+import SMARTGREEN.model.plant.Tomato;
+import SMARTGREEN.model.sensor.HumiditySensor;
+import SMARTGREEN.model.sensor.LightSensor;
+import SMARTGREEN.model.sensor.Sensor;
+import SMARTGREEN.model.sensor.SoilMoistureSensor;
+import SMARTGREEN.model.sensor.TemperatureSensor;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
 
 /**
- * SMARTGREEN projesi için metin tabanlı kullanıcı arayüzü.
- * Doğrudan domain sınıflarına değil, GreenhouseContext arayüzüne delege eder.
+ * SMARTGREEN projesi için metin tabanlı kullanıcı arayüzü ve konsol giriş noktası.
  */
 public class ConsoleMenu {
-    // Tek seferde başlatılan varsayılan simülasyon adım sayısı
     private static final int DEFAULT_SIMULATION_STEPS = 5;
 
     private final Scanner scanner;
     private final GreenhouseContext greenhouse;
 
-    // Varsayılan System.in okuyucusu ile kurucu
     public ConsoleMenu(GreenhouseContext greenhouse) {
         this(greenhouse, new Scanner(System.in));
     }
 
-    // Test edilebilirlik ve dış Scanner enjeksiyonu için kurucu
     public ConsoleMenu(GreenhouseContext greenhouse, Scanner scanner) {
         if (greenhouse == null) {
             throw new IllegalArgumentException("greenhouse null olamaz.");
@@ -29,7 +43,243 @@ public class ConsoleMenu {
         this.scanner = Objects.requireNonNull(scanner, "scanner null olamaz.");
     }
 
-    // Ana menü döngüsünü başlatır; 0 seçilene kadar devam eder
+    public static void main(String[] args) {
+        Greenhouse greenhouse = new Greenhouse();
+
+        Sensor tempSensor = new TemperatureSensor("T-01", "Sera Sıcaklık", "Bölge A");
+        Sensor humiditySensor = new HumiditySensor("H-01", "Sera Nem", "Bölge A");
+        Sensor soilSensor = new SoilMoistureSensor("S-01", "Toprak Nem", "Bölge A");
+        Sensor lightSensor = new LightSensor("L-01", "Sera Işık", "Bölge A");
+        List<Sensor> sensors = List.of(tempSensor, humiditySensor, soilSensor, lightSensor);
+
+        HeatingSystem heater = new HeatingSystem("HEAT-01", false, 1.5);
+        CoolingSystem cooler = new CoolingSystem("COOL-01", false, 2.0);
+        IrrigationSystem watering = new IrrigationSystem("WATER-01", false, 3.0);
+        LightingSystem lighting = new LightingSystem("LIGHT-01", false, 2.5);
+        VentilationSystem ventilation = new VentilationSystem("VENTILATION-01", false, 4.0);
+
+        List<String> eventLogs = new ArrayList<>();
+        List<Double> growthRecords = new ArrayList<>();
+
+        GreenhouseContext context = new GreenhouseContext() {
+            @Override
+            public double getTemperature() {
+                return greenhouse.temperature;
+            }
+
+            @Override
+            public double getHumidity() {
+                return greenhouse.humidity;
+            }
+
+            @Override
+            public double getSoilMoisture() {
+                return greenhouse.soilMoisture;
+            }
+
+            @Override
+            public double getLightLevel() {
+                return greenhouse.lightLevel;
+            }
+
+            @Override
+            public double getVentilationLevel() {
+                return greenhouse.ventilationLevel;
+            }
+
+            @Override
+            public void setActuator(int actuatorId, boolean turnOn) {
+                String name;
+                switch (actuatorId) {
+                    case 1 -> {
+                        name = "HeatingSystem";
+                        if (turnOn) { heater.turnOn(); heater.applyEffect(greenhouse); } else { heater.turnOff(); }
+                    }
+                    case 2 -> {
+                        name = "CoolingSystem";
+                        if (turnOn) { cooler.turnOn(); cooler.applyEffect(greenhouse); } else { cooler.turnOff(); }
+                    }
+                    case 3 -> {
+                        name = "IrrigationSystem";
+                        if (turnOn) { watering.turnOn(); watering.applyEffect(greenhouse); } else { watering.turnOff(); }
+                    }
+                    case 4 -> {
+                        name = "LightingSystem";
+                        if (turnOn) { lighting.turnOn(); lighting.applyEffect(greenhouse); } else { lighting.turnOff(); }
+                    }
+                    case 5 -> {
+                        name = "VentilationSystem";
+                        if (turnOn) { ventilation.turnOn(); ventilation.applyEffect(greenhouse); } else { ventilation.turnOff(); }
+                    }
+                    default -> {
+                        System.out.println("Bilinmeyen aktüatör ID: " + actuatorId);
+                        return;
+                    }
+                }
+                String msg = name + " (#" + actuatorId + ") -> " + (turnOn ? "AÇIK" : "KAPALI");
+                eventLogs.add(msg);
+                System.out.println(msg);
+            }
+
+            @Override
+            public void setEnvironmentValues(double temp, double humidity, double soil, double light, double vent) {
+                greenhouse.temperature = temp;
+                greenhouse.humidity = humidity;
+                greenhouse.soilMoisture = soil;
+                greenhouse.lightLevel = light;
+                greenhouse.ventilationLevel = vent;
+                log(String.format("Manuel değerler girildi -> T: %.2f°C, H: %.2f%%, S: %.2f%%, L: %.2f, V: %.2f",
+                        temp, humidity, soil, light, vent));
+            }
+
+            @Override
+            public void evaluateThresholds() {
+                if (greenhouse.temperature >= 15.0 && greenhouse.temperature <= 30.0) {
+                    if (heater.isOn()) heater.turnOff();
+                    if (cooler.isOn()) cooler.turnOff();
+                    log("Sıcaklık güvenli aralıkta.");
+                } else if (greenhouse.temperature > 30.0) {
+                    cooler.turnOn();
+                    cooler.applyEffect(greenhouse);
+                    log("UYARI: Sıcaklık yüksek, soğutma uygulandı.");
+                } else {
+                    heater.turnOn();
+                    heater.applyEffect(greenhouse);
+                    log("UYARI: Sıcaklık düşük, ısıtma uygulandı.");
+                }
+
+                if (greenhouse.soilMoisture >= 30.0 && greenhouse.soilMoisture <= 70.0) {
+                    if (watering.isOn()) watering.turnOff();
+                    log("Toprak nemi yeterli.");
+                } else if (greenhouse.soilMoisture > 70.0) {
+                    log("UYARI: Toprak nemi fazla.");
+                } else {
+                    watering.turnOn();
+                    watering.applyEffect(greenhouse);
+                    log("UYARI: Toprak nemi az, sulama uygulandı.");
+                }
+
+                if (greenhouse.lightLevel >= 300.0 && greenhouse.lightLevel <= 500.0) {
+                    lighting.turnOff();
+                    log("Işık seviyesi yeterli.");
+                } else if (greenhouse.lightLevel < 300.0) {
+                    lighting.turnOn();
+                    lighting.applyEffect(greenhouse);
+                    log("UYARI: Işık az, aydınlatma uygulandı.");
+                } else {
+                    lighting.turnOff();
+                    log("UYARI: Işık fazla.");
+                }
+
+                if (greenhouse.ventilationLevel >= 10.0 && greenhouse.ventilationLevel <= 50.0) {
+                    ventilation.turnOff();
+                    log("Havalandırma yeterli.");
+                } else if (greenhouse.ventilationLevel < 10.0) {
+                    ventilation.turnOn();
+                    ventilation.applyEffect(greenhouse);
+                    log("UYARI: Havalandırma az, çalıştırıldı.");
+                } else {
+                    ventilation.turnOff();
+                    log("UYARI: Havalandırma fazla.");
+                }
+            }
+
+            @Override
+            public void addGrowthRecord(double heightCm) {
+                if (heightCm < 0) {
+                    System.out.println("Bitki boyu negatif olamaz.");
+                    return;
+                }
+                growthRecords.add(heightCm);
+                log("Kayıt eklendi: " + heightCm + " cm");
+            }
+
+            @Override
+            public List<String> listSensors() {
+                List<String> out = new ArrayList<>();
+                for (Sensor s : sensors) {
+                    out.add(String.format("%s (%s): %.2f %s",
+                            s.getName(), s.getLocation(), s.getCurrentValue(), s.getUnit()));
+                }
+                return out;
+            }
+
+            @Override
+            public void readAllSensors() {
+                for (Sensor sensor : sensors) {
+                    sensor.readValue();
+                    System.out.printf("%-15s : %.2f %s%n",
+                            sensor.getName(), sensor.getCurrentValue(), sensor.getUnit());
+                }
+                greenhouse.temperature = tempSensor.getCurrentValue();
+                greenhouse.humidity = humiditySensor.getCurrentValue();
+                greenhouse.soilMoisture = soilSensor.getCurrentValue();
+                greenhouse.lightLevel = lightSensor.getCurrentValue();
+                log("Sensörler okundu ve Greenhouse güncellendi.");
+            }
+
+            @Override
+            public void startSimulation(int steps) {
+                for (int i = 0; i < steps; i++) {
+                    stepSimulation();
+                }
+            }
+
+            @Override
+            public void stepSimulation() {
+                greenhouse.stepCount++;
+                System.out.println("=== ADIM " + greenhouse.stepCount + " ===");
+                if (greenhouse.stepCount == 3) {
+                    System.out.println(">> [MÜDAHALE] Sulama sistemi çalıştı! Toprak nemine +25% eklendi.");
+                    soilSensor.applyActuatorEffect(25.0);
+                    eventLogs.add("Adım 3 sulama müdahalesi uygulandı.");
+                }
+                readAllSensors();
+                log("Simülasyon adım " + greenhouse.stepCount + " tamamlandı.");
+            }
+
+            @Override
+            public List<String> getEventLogs() {
+                return List.copyOf(eventLogs);
+            }
+
+            @Override
+            public String buildReport() {
+                return String.format(
+                        "Rapor -> Adım: %d | Kayıt: %d | Olay: %d | Sıcaklık: %.2f°C | Nem: %.2f%% | Toprak Nemi: %.2f%% | Işık: %.2f | Hava: %.2f",
+                        greenhouse.stepCount,
+                        growthRecords.size(),
+                        eventLogs.size(),
+                        greenhouse.temperature,
+                        greenhouse.humidity,
+                        greenhouse.soilMoisture,
+                        greenhouse.lightLevel,
+                        greenhouse.ventilationLevel
+                );
+            }
+
+            @Override
+            public void printPlantControl() {
+                Plant[] plants = { new Tomato(), new Cucumber(), new Lettuce(), new Pepper() };
+                for (Plant plant : plants) {
+                    System.out.printf("___%s___ (Sıcaklık: %.1f°C, Nem: %.1f%%, Toprak: %.1f%%, Işık: %.1f)%n",
+                            plant.getName(),
+                            greenhouse.temperature,
+                            greenhouse.humidity,
+                            greenhouse.soilMoisture,
+                            greenhouse.lightLevel);
+                }
+            }
+
+            private void log(String msg) {
+                eventLogs.add(msg);
+                System.out.println(msg);
+            }
+        };
+
+        new ConsoleMenu(context, new Scanner(System.in)).start();
+    }
+
     public void start() {
         boolean running = true;
 
@@ -71,16 +321,15 @@ public class ConsoleMenu {
         System.out.println("===============================");
     }
 
-    // Güncel ortam verilerini ekrana basar
     private void showStatus() {
         System.out.println("\n--- Sera Durumu ---");
         System.out.printf("Sıcaklık      : %.2f °C%n", greenhouse.getTemperature());
+        System.out.printf("Hava Nemi     : %%%.2f%n", greenhouse.getHumidity());
         System.out.printf("Toprak Nemi   : %%%.2f%n", greenhouse.getSoilMoisture());
         System.out.printf("Işık          : %.2f%n", greenhouse.getLightLevel());
         System.out.printf("Havalandırma  : %.2f%n", greenhouse.getVentilationLevel());
     }
 
-    // Aktüatör seçimi ve aç/kapat komutlarını doğrular
     private void manualActuatorMenu() {
         while (true) {
             System.out.println("\n--- Aktüatör Kontrolü ---");
@@ -100,7 +349,6 @@ public class ConsoleMenu {
                 continue;
             }
 
-            // 1 ve 2 dışındaki değerler kapatma sayılmaz, tekrar sorulur
             int action = readInt("1 - Aç | 2 - Kapat: ");
             if (action != 1 && action != 2) {
                 System.out.println("Geçersiz seçim! Sadece 1 (Aç) veya 2 (Kapat) girin.");
@@ -111,7 +359,6 @@ public class ConsoleMenu {
         }
     }
 
-    // Kullanıcıdan tüm sera ortam değerlerini manuel alır
     private void manualEnvironmentMenu() {
         System.out.println("\n--- Manuel Sera Değerleri ---");
         double temp = readDouble("Sıcaklık (°C): ");
@@ -133,7 +380,6 @@ public class ConsoleMenu {
         greenhouse.addGrowthRecord(heightCm);
     }
 
-    // Sensör listeleme ve anlık okuma alt menüsü
     private void sensorMenu() {
         System.out.println("\n--- Sensör İşlemleri ---");
         System.out.println("1. Sensörleri Listele");
@@ -157,7 +403,6 @@ public class ConsoleMenu {
         }
     }
 
-    // Çoklu veya tek adımlı simülasyon alt menüsü
     private void simulationMenu() {
         System.out.println("\n--- Simülasyon ---");
         System.out.println("1. Simülasyonu Başlat (" + DEFAULT_SIMULATION_STEPS + " adım)");
@@ -171,7 +416,6 @@ public class ConsoleMenu {
         }
     }
 
-    // Olay kayıtlarını ve özet raporu listeler
     private void showReportAndEvents() {
         System.out.println("\n--- Uyarılar ve Rapor ---");
         List<String> logs = greenhouse.getEventLogs();
@@ -188,7 +432,6 @@ public class ConsoleMenu {
         }
     }
 
-    // EOF durumunda güvenli çıkış için 0 döndüren tam sayı okuyucu
     private int readInt(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -204,7 +447,6 @@ public class ConsoleMenu {
         }
     }
 
-    // Virgül ve nokta ayıracını destekleyen ondalık okuyucu
     private double readDouble(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -220,9 +462,11 @@ public class ConsoleMenu {
         }
     }
 
-    // Konsol menüsünün sera modeli ve servislerle haberleşme sözleşmesi
     public interface GreenhouseContext {
         double getTemperature();
+        default double getHumidity() {
+            return 0.0;
+        }
         double getSoilMoisture();
         double getLightLevel();
         double getVentilationLevel();
