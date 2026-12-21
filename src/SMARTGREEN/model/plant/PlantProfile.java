@@ -27,22 +27,22 @@ public PlantProfile(int profileId, String profileName, Plant plant,LocalDate pla
 }
 
 public String getProfileName(){
-    return profileName;
+    return this.profileName;
 }
 public Plant getPlant(){
-    return plant;
+    return this.plant;
 }
 public LocalDate getPlantingDate(){
-    return plantingDate;
+    return this.plantingDate;
 }
-public String getlocation(){
-    return location;
+public String getLocation(){
+    return this.location;
 }
 public int getProfileId(){
-    return profileId;
+    return this.profileId;
 }
 
-public void setProfilName(String profileName){
+public void setProfileName(String profileName){
     this.profileName=profileName;
 }
 public  void setPlant(Plant plant){
@@ -76,19 +76,16 @@ public int getRecordCount(){
      return records.size();     // bitkinin büyüme kaydını döndürür
 }
 
-public GrowthRecord getLatestRecord(){
-     if(records.isEmpty()){
-         return null;
-     }
-     return records.get(records.size()-1);    // listenin sonundaki büyüme kaydını döndürür
+public GrowthRecord getLatestRecord() {
+    if (records.isEmpty()) {
+        return null;
+    }
+    return records.get(records.size() - 1);    // listenin sonundaki büyüme kaydını döndürür
+}
 
  public void clearRecords(){
      records.clear();
     }
 
-
-
-
  }
 
-}
