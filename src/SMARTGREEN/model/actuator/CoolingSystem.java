@@ -5,29 +5,24 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 public class CoolingSystem extends Actuator {
     private double coolingRate;
 
-    public CoolingSystem(String id, int powerLevel, boolean isOn, double coolingRate) {
-        super(id, powerLevel, isOn);
+    public CoolingSystem(String id, boolean isOn, double coolingRate) {
+        super(id, isOn);
         this.coolingRate = coolingRate;
     }
-
+    @Override
+public void turnOn(){
+        super.turnOn();
+        System.out.println("["+id+"]Soğutucu açıldı");
+     }
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null) {
             return;
         }
-
-        // Sensör verisi bağlanana kadar geçici test sıcaklığı
-        greenhouse.temperature = 32.0;
-
-        if (greenhouse.temperature > 25.0) {
-            turnOn();
-        } else if (greenhouse.temperature < 22.0) {
-            turnOff();
-        }
-
         if (isOn()) {
-            greenhouse.temperature = greenhouse.temperature - coolingRate;
+            greenhouse.temperature -= coolingRate;
         }
+
     }
 
     public double getCoolingRate() {
@@ -35,6 +30,6 @@ public class CoolingSystem extends Actuator {
     }
 
     public void setCoolingRate(double coolingRate) {
-        this.coolingRate = coolingRate;
+        this.coolingRate = Math.max(0.0,coolingRate);
     }
 }

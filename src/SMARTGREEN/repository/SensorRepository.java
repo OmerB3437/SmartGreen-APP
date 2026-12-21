@@ -76,8 +76,4 @@ public class SensorRepository {
         }
 
     }
-
-    public List<Sensor> getAllSensors() {
-      return new ArrayList<>(sensors);
-    }
 }

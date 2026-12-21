@@ -4,15 +4,22 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 
 public class IrrigationSystem extends Actuator {
     private double irrigationAmount;
-    private double minMoisture = 30.0;
-    private double maxMoisture = 70.0;
+    private double minMoisture ;
+    private double maxMoisture ;
     private double usedWater;
 
-    public IrrigationSystem(String id, int powerLevel, boolean isOn, double irrigationAmount) {
-        super(id, powerLevel, isOn);
+    public IrrigationSystem(String id, boolean isOn, double irrigationAmount) {
+        super(id, isOn);
         this.irrigationAmount = irrigationAmount;
     }
-
+public void turnOn(){
+        super.turnOn();
+            System.out.println("[" + id + "] Sulama sistemi açıldı.");
+}
+    public void turnOff() {
+        super.turnOff();
+        System.out.println("[" + id + "] Sulama sistemi kapatıldı.");
+    }
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null) {

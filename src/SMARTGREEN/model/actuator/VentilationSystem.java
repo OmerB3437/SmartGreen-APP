@@ -5,21 +5,15 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 public class VentilationSystem extends Actuator {
     private double ventilationRate;
 
-    public VentilationSystem(String id, int powerLevel, boolean isOn, double ventilationRate) {
-        super(id, powerLevel, isOn);
-        this.ventilationRate = ventilationRate;
+    public VentilationSystem(String id, boolean isOn, double ventilationRate) {
+        super(id, isOn);
+        this.ventilationRate = Math.max(0.0, ventilationRate);
     }
 
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null) {
             return;
-        }
-
-        if (greenhouse.ventilationLevel <= 10.0) {
-            turnOn();
-        } else if (greenhouse.ventilationLevel >= 50.0) {
-            turnOff();
         }
 
         if (isOn()) {
@@ -32,6 +26,6 @@ public class VentilationSystem extends Actuator {
     }
 
     public void setVentilationRate(double ventilationRate) {
-        this.ventilationRate = ventilationRate;
+        this.ventilationRate = Math.max(0.0, ventilationRate);
     }
 }
