@@ -10,6 +10,7 @@ import java.util.List;
  * Konsol menüsü ile SensorRepository arasında köprü görevi görür,
  * böylece menü repository'ye doğrudan erişmez.
  */
+
 public class SensorService {
 
     // Sensörlerin saklandığı yer (kapsülleme: private alan)
@@ -32,7 +33,7 @@ public class SensorService {
         if (sensor == null) {
             throw new IllegalArgumentException("Sensor cannot be null.");
         }
-        sensorRepository.add(sensor);
+        sensorRepository.addSensor(sensor);
     }
 
     /**
@@ -53,7 +54,7 @@ public class SensorService {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Sensor name cannot be null or blank.");
         }
-        for (Sensor sensor : sensorRepository.getAll()) {
+        for (Sensor sensor : sensorRepository.getAllSensors()) {
             if (name.equalsIgnoreCase(sensor.getName())) {
                 return sensor;
             }
