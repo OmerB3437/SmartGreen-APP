@@ -5,8 +5,9 @@ import SMARTGREEN.model.sensor.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import SMARTGREEN.model.plant.*;
 
-public class Main {
+public class sMain {
     public static void main(String[] args){
 // 1. Polymorphism: Referanslar üst sınıftan (Sensor), nesneler alt sınıflardan
         Sensor tempSensor = new TemperatureSensor("T-01", "Sera Sıcaklık", "Bölge A");
@@ -64,4 +65,46 @@ public class Main {
             System.out.println("Su az sulama sistemi açılsın");
         }
     }
-}
+
+
+    public static void plantControl() {
+
+        Plant[] plants = { new Tomato(), new Cucumber(), new Lettuce(), new Pepper() };
+
+     for(Plant plant : plants) {
+         System.out.println("___"+  plant.getName() + "___");
+
+         if(plant.isTemparatureOptimal(25)){
+             System.out.println("sıcaklık uygun");
+
+         }else {
+             System.out.println("sıcaklık uygun degil");
+         }
+         if(plant.isHumidityOptimal(60)) {
+            System.out.println("Hava nemi uygun");
+        } else {
+            System.out.println("Hava nemi uygun değil!");
+        }
+
+        if (plant.isSoilMoistureOptimal(50)) {
+            System.out.println("Toprak nemi uygun");
+        } else {
+            System.out.println("Toprak nemi uygun değil!");
+        }
+
+        if (plant.isLightOptimal(20000)) {
+            System.out.println("Işık uygun");
+        } else {
+            System.out.println("Işık uygun değil!");
+        }
+    }
+}}
+
+
+
+
+
+
+
+
+

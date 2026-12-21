@@ -128,20 +128,11 @@ public class Plant {
     public static final double LIGHT_MAX = 100000.0;
 
 
+    public boolean isHumidityOptimal(int i) {
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    public boolean isSoilMoistureOptimal(int i) {
+    }
 }
 
 

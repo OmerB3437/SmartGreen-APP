@@ -61,7 +61,8 @@ public class GrowthRecord {
     public double getLight(){
         return light;
     }
-   @Override
+
+    @Override
     public String toString(){
         return date +"| boy: " + heightcm +"cm,sıcaklık:" +temperature + "°C, hava nemi: % " +airHumidity+", toprak nemi:% " +soilMoistre +", ışık" +light+"lux";
    }
