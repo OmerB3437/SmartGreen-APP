@@ -8,47 +8,50 @@ import java.util.List;
 import java.util.Map;
 
 public class PlantProfile {
-   private final int profileID;
-   private String profilName;
+   private final int profileId;
+   private String profileName;
    private Plant plant;       // profilin hangi bitki türüne ait olduğunu tutar
    private LocalDate plantingDate;  // bitkinin ekildiği tarihi tutar
    private String location;     // bitkinin ekildiği konumu tutar
 
 
-public PlantProfile(int profileID, String profilName, Plant plant,LocalDate plantingDate,String location){
+public PlantProfile(int profileId, String profileName, Plant plant,LocalDate plantingDate,String location){
 
-    this.profileID=profileID;
-    this.profilName=profilName;
+    this.profileId=profileId;
+    this.profileName= profileName;
     this.plant=plant;
     this.plantingDate=plantingDate;
-    this.location=location;;
+    this.location=location;
 
     this.records =new ArrayList();
 }
 
-public void getprofileName(){
-    return profilName;
+public String getProfileName(){
+    return profileName;
 }
-public void getplant(){
+public Plant getPlant(){
     return plant;
 }
-public void getPlantingDate(){
+public LocalDate getPlantingDate(){
     return plantingDate;
 }
-public void getlocation(){
+public String getlocation(){
     return location;
 }
-
-public void setProfilName(){
-    this.profilName=profilName;
+public int getProfileId(){
+    return profileId;
 }
-public void setPlant(){
+
+public void setProfilName(String profileName){
+    this.profileName=profileName;
+}
+public  void setPlant(Plant plant){
     this.plant=plant;
 }
-public void setPlantingDate(){
+public void setPlantingDate(LocalDate plantingDate){
     this.plantingDate=plantingDate;
 }
-public void setLocation(){
+public void setLocation(String location){
     this.location=location;
 }
 
