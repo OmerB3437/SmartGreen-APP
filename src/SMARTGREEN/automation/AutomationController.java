@@ -20,23 +20,18 @@ import java.util.List;
 // aktüatörleri otomatik açıp kapatan kontrolcü
 public class AutomationController {
 
-    private final List<Sensor> sensors = new ArrayList<>();     // izlenen sensörler
+   private final SensorService sensorService; // sensörlerin alındığı servis
     private final List<Actuator> actuators = new ArrayList<>(); // kontrol edilen aktüatörler
     private Plant targetPlant;                                  // ideal değerleri kullanılan bitki
     private boolean enabled = true;                             // otomasyon açık mı
 
-    public AutomationController(Plant targetPlant) {
-        setTargetPlant(targetPlant);
+public AutomationController(SensorService sensorService, Plant targetPlant) {
+    if (sensorService == null) {
+        throw new IllegalArgumentException("SensorService cannot be null.");
     }
-
-    // Yeni sensör ekler, null ise hata verir
-    public void addSensor(Sensor sensor) {
-        if (sensor == null) {
-            throw new IllegalArgumentException("Sensor cannot be null.");
-        }
-        sensors.add(sensor);
-    }
-
+    this.sensorService = sensorService;
+    setTargetPlant(targetPlant);
+}
     // Yeni aktüatör ekler, null ise hata verir
     public void addActuator(Actuator actuator) {
         if (actuator == null) {
@@ -73,10 +68,8 @@ public class AutomationController {
             System.out.println("Automation is OFF, cycle skipped.");
             return;
         }
-        for (Sensor sensor : sensors) {
-            // Exception handling: bir sensördeki hata diğerlerini durdurmasın
-            try {
-                double value = sensor.readValue(); // polymorphism: her sensör kendi değerini hesaplar
+        for (Sensor sensor : sensorService.getActiveSensors()) {
+    double value = sensor.getCurrentValue(); // son ölçülen değer
                 control(sensor, value);
             } catch (Exception e) {
                 System.out.println("Error in " + sensor.getName() + ": " + e.getMessage());
