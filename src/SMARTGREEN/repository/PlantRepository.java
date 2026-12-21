@@ -9,7 +9,7 @@ public class PlantRepository {
 
     private final List<Plant> plants = new ArrayList<>();// plantların durduğu liste
 
-      public void add(Plant plant){
+      public boolean add(Plant plant){
           if(plant == null || plant.getName() == null || findByName(plant.getName()) !=null) {
              return false;
           }
