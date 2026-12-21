@@ -6,7 +6,7 @@ import SMARTGREEN.repository.SensorRepository;
 import java.util.List;
 
 // Sensör işlemlerini yöneten servis (ekleme, bulma, okuma)
-public class SensorService implements Reportable {
+public class SensorService {
 
     private final SensorRepository sensorRepository; // sensör deposu
 
@@ -77,8 +77,7 @@ public class SensorService implements Reportable {
         }
     }
 
-    // Reportable arayüzündeki metot: toplam sensör sayısını yazdırır
-    @Override
+    // Toplam sensör sayısını yazdırır
     public void printSummary() {
         System.out.println("[Sensor Service] Total sensors: " + getAllSensors().size());
     }
