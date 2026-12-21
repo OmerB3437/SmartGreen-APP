@@ -129,9 +129,11 @@ public class Plant {
 
 
     public boolean isHumidityOptimal(int i) {
+        return  false ;
     }
 
-    public boolean isSoilMoistureOptimal(int i) {
+    public void isSoilMoistureOptimal(int i) {
+        return;
     }
 }
 
