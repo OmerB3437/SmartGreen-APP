@@ -4,7 +4,8 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 
 /**
  * Sera toprak nemini korumaktan sorumlu sulama aktüatörü sınıfı.
- * Su tankı seviyesini ve minimum/maksimum nem eşiklerini dikkate alarak sulama uygular.
+ * Güvenli toprak nemi aralığını (30.0 - 70.0) denetler, su tankı seviyesini
+ * kontrol eder ve açık durumdayken nemi artırıp tanktan su tüketir.
  */
 public class IrrigationSystem extends Actuator {
     // Tek sulama uygulamasında verilmek istenen su/nem miktarı
@@ -16,24 +17,55 @@ public class IrrigationSystem extends Actuator {
     // Sistem çalıştığından beri harcanan toplam su miktarı
     private double usedWater;
 
-    // Kimlik, başlangıç durumu ve sulama miktarı ile sulama sistemi oluşturur
+    // Kimlik, başlangıç durumu ve sulama miktarı ile varsayılan nem eşiklerini kullanarak oluşturur
     public IrrigationSystem(String id, boolean isOn, double irrigationAmount) {
-        super(id, isOn);
-        this.irrigationAmount = irrigationAmount;
+        // Güvenli nem eşiklerini (30.0 - 70.0) ve etiketi üst sınıfa iletir
+        super(id, isOn, 30.0, 70.0, "Toprak Nemi / Sulama");
+        this.minMoisture = 30.0;
+        this.maxMoisture = 70.0;
+        setIrrigationAmount(irrigationAmount);
     }
 
     // Sulama sistemini açar ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOn() {
-        super.turnOn();
-        System.out.println("[" + id + "] Sulama sistemi açıldı.");
+        if (!isOn) {
+            super.turnOn();
+            System.out.println("[" + id + "] Sulama sistemi açıldı.");
+        }
     }
 
     // Sulama sistemini kapatır ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOff() {
-        super.turnOff();
-        System.out.println("[" + id + "] Sulama sistemi kapatıldı.");
+        if (isOn) {
+            super.turnOff();
+            System.out.println("[" + id + "] Sulama sistemi kapatıldı.");
+        }
+    }
+
+    // Sera nesnesinden güncel toprak nemi değerini okur
+    @Override
+    protected double readValue(Greenhouse greenhouse) {
+        return greenhouse.soilMoisture;
+    }
+
+    // Nem güvenli aralığın altına indiğinde tank boş değilse sulamayı açıp uygular
+    @Override
+    protected void onLowValue(Greenhouse greenhouse) {
+        if (greenhouse.waterLevel <= 0.0) {
+            turnOff();
+            System.out.println("Su tankı boş");
+            return;
+        }
+        turnOn();
+        applyEffect(greenhouse);
+    }
+
+    // Nem güvenli aralığın üzerine çıktığında sulama sistemini kapatır
+    @Override
+    protected void onHighValue(Greenhouse greenhouse) {
+        turnOff();
     }
 
     // Tank ve nem eşiklerini kontrol edip uygunsa toprak nemini artırır ve su tüketimini günceller
@@ -50,7 +82,7 @@ public class IrrigationSystem extends Actuator {
             return;
         }
 
-        // Nem minimum eşiğe inerse açılır, maksimum eşiğe çıkarsa kapanır
+        // Nem alt eşiğe inerse açılır, üst eşiğe çıkarsa kapanır
         if (greenhouse.soilMoisture <= minMoisture) {
             turnOn();
         } else if (greenhouse.soilMoisture >= maxMoisture) {
@@ -79,9 +111,9 @@ public class IrrigationSystem extends Actuator {
         return irrigationAmount;
     }
 
-    // Tek seferlik sulama miktarını günceller
+    // Tek seferlik sulama miktarını negatif olmayacak şekilde günceller
     public void setIrrigationAmount(double irrigationAmount) {
-        this.irrigationAmount = irrigationAmount;
+        this.irrigationAmount = Math.max(0.0, irrigationAmount);
     }
 
     // Toplam harcanan su miktarını döndürür

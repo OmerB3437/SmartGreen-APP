@@ -1,6 +1,7 @@
 package SMARTGREEN.console;
 
 // Aktüatör (ısıtma, soğutma, sulama, aydınlatma, havalandırma) sınıfları
+import SMARTGREEN.model.actuator.Actuator;
 import SMARTGREEN.model.actuator.CoolingSystem;
 import SMARTGREEN.model.actuator.HeatingSystem;
 import SMARTGREEN.model.actuator.IrrigationSystem;
@@ -23,6 +24,7 @@ import SMARTGREEN.model.sensor.TemperatureSensor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Scanner;
 
@@ -74,10 +76,20 @@ public class ConsoleMenu {
 
         // Aktüatör örnekleri (başlangıçta kapalı, varsayılan etki katsayılarıyla)
         HeatingSystem heater = new HeatingSystem("HEAT-01", false, 1.5);
-        CoolingSystem cooler = new CoolingSystem("COOL-01", false, 2.0);
+        CoolingSystem cooler = new CoolingSystem("COOL-01", false, 2.0, heater);
         IrrigationSystem watering = new IrrigationSystem("WATER-01", false, 3.0);
         LightingSystem lighting = new LightingSystem("LIGHT-01", false, 2.5);
         VentilationSystem ventilation = new VentilationSystem("VENTILATION-01", false, 4.0);
+
+        // Menü ID'leri ile aktüatörleri eşleştiren polimorfik harita
+        Map<Integer, Actuator> actuatorById = Map.of(
+                1, heater,
+                2, cooler,
+                3, watering,
+                4, lighting,
+                5, ventilation
+        );
+        List<Actuator> actuators = List.of(heater, cooler, watering, lighting, ventilation);
 
         // Olay günlükleri ve bitki büyüme boyu kayıtları
         List<String> eventLogs = new ArrayList<>();
@@ -112,35 +124,26 @@ public class ConsoleMenu {
 
             @Override
             public void setActuator(int actuatorId, boolean turnOn) {
-                String name;
-                switch (actuatorId) {
-                    case 1 -> {
-                        name = "HeatingSystem";
-                        // Açılırken etkiyi seraya uygular; kapatılırken sadece durum değiştirir
-                        if (turnOn) { heater.turnOn(); heater.applyEffect(greenhouse); } else { heater.turnOff(); }
-                    }
-                    case 2 -> {
-                        name = "CoolingSystem";
-                        if (turnOn) { cooler.turnOn(); cooler.applyEffect(greenhouse); } else { cooler.turnOff(); }
-                    }
-                    case 3 -> {
-                        name = "IrrigationSystem";
-                        if (turnOn) { watering.turnOn(); watering.applyEffect(greenhouse); } else { watering.turnOff(); }
-                    }
-                    case 4 -> {
-                        name = "LightingSystem";
-                        if (turnOn) { lighting.turnOn(); lighting.applyEffect(greenhouse); } else { lighting.turnOff(); }
-                    }
-                    case 5 -> {
-                        name = "VentilationSystem";
-                        if (turnOn) { ventilation.turnOn(); ventilation.applyEffect(greenhouse); } else { ventilation.turnOff(); }
-                    }
-                    default -> {
-                        System.out.println("Bilinmeyen aktüatör ID: " + actuatorId);
-                        return;
-                    }
+                Actuator actuator = actuatorById.get(actuatorId);
+                if (actuator == null) {
+                    System.out.println("Bilinmeyen aktüatör ID: " + actuatorId);
+                    return;
                 }
-                String msg = name + " (#" + actuatorId + ") -> " + (turnOn ? "AÇIK" : "KAPALI");
+
+                if (turnOn) {
+                    // Çapraz sıcaklık çakışmasını önlemek için zıt sistemi kapat
+                    if (actuator == heater) {
+                        cooler.turnOff();
+                    } else if (actuator == cooler) {
+                        heater.turnOff();
+                    }
+                    actuator.turnOn();
+                    actuator.applyEffect(greenhouse);
+                } else {
+                    actuator.turnOff();
+                }
+
+                String msg = actuator.getName() + " (#" + actuatorId + ") -> " + (turnOn ? "AÇIK" : "KAPALI");
                 eventLogs.add(msg);
                 System.out.println(msg);
             }
@@ -159,57 +162,26 @@ public class ConsoleMenu {
 
             @Override
             public void evaluateThresholds() {
-                // Sıcaklık eşiği: 15°C - 30°C güvenli aralık
+                // Sıcaklık güvenli aralığındaysa (15-30°C) her iki cihazı da kapat
                 if (greenhouse.temperature >= 15.0 && greenhouse.temperature <= 30.0) {
-                    if (heater.isOn()) heater.turnOff();
-                    if (cooler.isOn()) cooler.turnOff();
+                    heater.turnOff();
+                    cooler.turnOff();
                     log("Sıcaklık güvenli aralıkta.");
                 } else if (greenhouse.temperature > 30.0) {
-                    cooler.turnOn();
-                    cooler.applyEffect(greenhouse);
-                    log("UYARI: Sıcaklık yüksek, soğutma uygulandı.");
+                    heater.turnOff();
+                    cooler.control(greenhouse);
+                    log("UYARI: Sıcaklık yüksek, soğutma kontrolü uygulandı.");
                 } else {
+                    cooler.turnOff();
                     heater.turnOn();
                     heater.applyEffect(greenhouse);
                     log("UYARI: Sıcaklık düşük, ısıtma uygulandı.");
                 }
 
-                // Toprak nemi eşiği: %30 - %70 güvenli aralık
-                if (greenhouse.soilMoisture >= 30.0 && greenhouse.soilMoisture <= 70.0) {
-                    if (watering.isOn()) watering.turnOff();
-                    log("Toprak nemi yeterli.");
-                } else if (greenhouse.soilMoisture > 70.0) {
-                    log("UYARI: Toprak nemi fazla.");
-                } else {
-                    watering.turnOn();
-                    watering.applyEffect(greenhouse);
-                    log("UYARI: Toprak nemi az, sulama uygulandı.");
-                }
-
-                // Işık eşiği: 300 - 500 güvenli aralık
-                if (greenhouse.lightLevel >= 300.0 && greenhouse.lightLevel <= 500.0) {
-                    lighting.turnOff();
-                    log("Işık seviyesi yeterli.");
-                } else if (greenhouse.lightLevel < 300.0) {
-                    lighting.turnOn();
-                    lighting.applyEffect(greenhouse);
-                    log("UYARI: Işık az, aydınlatma uygulandı.");
-                } else {
-                    lighting.turnOff();
-                    log("UYARI: Işık fazla.");
-                }
-
-                // Havalandırma eşiği: 10 - 50 güvenli aralık
-                if (greenhouse.ventilationLevel >= 10.0 && greenhouse.ventilationLevel <= 50.0) {
-                    ventilation.turnOff();
-                    log("Havalandırma yeterli.");
-                } else if (greenhouse.ventilationLevel < 10.0) {
-                    ventilation.turnOn();
-                    ventilation.applyEffect(greenhouse);
-                    log("UYARI: Havalandırma az, çalıştırıldı.");
-                } else {
-                    ventilation.turnOff();
-                    log("UYARI: Havalandırma fazla.");
+                // Nem, ışık ve havalandırma için polimorfik aralık kontrolü
+                for (Actuator actuator : List.of(watering, lighting, ventilation)) {
+                    actuator.control(greenhouse);
+                    log(actuator.getName() + " kontrol edildi -> " + (actuator.isOn() ? "AÇIK" : "KAPALI"));
                 }
             }
 
@@ -278,8 +250,15 @@ public class ConsoleMenu {
 
             @Override
             public String buildReport() {
+                StringBuilder states = new StringBuilder();
+                for (Actuator actuator : actuators) {
+                    if (states.length() > 0) {
+                        states.append(", ");
+                    }
+                    states.append(actuator.getId()).append("=").append(actuator.isOn() ? "AÇIK" : "KAPALI");
+                }
                 return String.format(
-                        "Rapor -> Adım: %d | Kayıt: %d | Olay: %d | Sıcaklık: %.2f°C | Nem: %.2f%% | Toprak Nemi: %.2f%% | Işık: %.2f | Hava: %.2f",
+                        "Rapor -> Adım: %d | Kayıt: %d | Olay: %d | Sıcaklık: %.2f°C | Nem: %.2f%% | Toprak Nemi: %.2f%% | Işık: %.2f | Hava: %.2f | Aktüatörler: [%s]",
                         greenhouse.stepCount,
                         growthRecords.size(),
                         eventLogs.size(),
@@ -287,7 +266,8 @@ public class ConsoleMenu {
                         greenhouse.humidity,
                         greenhouse.soilMoisture,
                         greenhouse.lightLevel,
-                        greenhouse.ventilationLevel
+                        greenhouse.ventilationLevel,
+                        states
                 );
             }
 
@@ -312,7 +292,8 @@ public class ConsoleMenu {
             }
         };
 
-        new ConsoleMenu(context, new Scanner(System.in)).start();
+        Scanner menuScanner = new Scanner(System.in);
+        new ConsoleMenu(context, menuScanner).start();
     }
 
     /**

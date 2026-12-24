@@ -4,27 +4,75 @@ import SMARTGREEN.model.greenhouse.Greenhouse;
 
 /**
  * Sera sıcaklığını artırmaktan sorumlu ısıtma aktüatörü sınıfı.
- * Açık durumdayken tanımlanan ısıtma hızı kadar sıcaklığı yükseltir.
+ * Güvenli sıcaklık aralığını (15.0 - 30.0 °C) denetler, sıcaklık düştüğünde
+ * eşleşen soğutucuyu kapatıp ısıtmayı devreye alır ve açıkken sıcaklığı artırır.
  */
 public class HeatingSystem extends Actuator {
     // Tek etki uygulamasında sıcaklığa eklenecek değer (°C)
     private double heatingRate;
+    // Sıcaklık düştüğünde otomatik kapatılacak eşleşen soğutma aktüatörü
+    private final Actuator pairedCooler;
 
-    // Kimlik, başlangıç durumu ve ısıtma hızı ile ısıtma sistemi oluşturur; hızı negatif olamaz
-    public HeatingSystem(String id, boolean isOn, double heatingRate) {
-        super(id, isOn);
-        this.heatingRate = Math.max(0.0, heatingRate);
+    // Kimlik, başlangıç durumu, ısıtma hızı ve eşleşen soğutucu ile ısıtma sistemi oluşturur
+    public HeatingSystem(String id, boolean isOn, double heatingRate, Actuator pairedCooler) {
+        // Güvenli sıcaklık eşiklerini (15.0 - 30.0 °C) ve etiketi üst sınıfa iletir
+        super(id, isOn, 15.0, 30.0, "Sıcaklık / Isıtıcı");
+        setHeatingRate(heatingRate);
+        this.pairedCooler = pairedCooler;
     }
 
-    // Sistem açıksa ve ısıtma hızı pozitifse sera sıcaklığını artırır
+    // Eşleşen soğutucu olmadan ısıtma sistemi oluşturmak için aşırı yüklenmiş kurucu
+    public HeatingSystem(String id, boolean isOn, double heatingRate) {
+        this(id, isOn, heatingRate, null);
+    }
+
+    // Isıtıcıyı açar ve konsola bilgilendirme mesajı yazar
+    @Override
+    public void turnOn() {
+        if (!isOn) {
+            super.turnOn();
+            System.out.println("[" + id + "] Isıtıcı açıldı");
+        }
+    }
+
+    // Isıtıcıyı kapatır ve konsola bilgilendirme mesajı yazar
+    @Override
+    public void turnOff() {
+        if (isOn) {
+            super.turnOff();
+            System.out.println("[" + id + "] Isıtıcı kapatıldı");
+        }
+    }
+
+    // Sera nesnesinden güncel sıcaklık değerini okur
+    @Override
+    protected double readValue(Greenhouse greenhouse) {
+        return greenhouse.temperature;
+    }
+
+    // Sıcaklık güvenli aralığın altına indiğinde soğutucuyu kapatıp ısıtmayı açar
+    @Override
+    protected void onLowValue(Greenhouse greenhouse) {
+        if (pairedCooler != null) {
+            pairedCooler.turnOff();
+        }
+        turnOn();
+        applyEffect(greenhouse);
+    }
+
+    // Sıcaklık güvenli aralığın üzerine çıktığında ısıtıcıyı kapalı tutar
+    @Override
+    protected void onHighValue(Greenhouse greenhouse) {
+        turnOff();
+    }
+
+    // Sistem açıksa sera sıcaklığını ısıtma hızı kadar artırır
     @Override
     public void applyEffect(Greenhouse greenhouse) {
-        if (greenhouse == null) {
+        if (greenhouse == null || !isOn()) {
             return;
         }
-        if (isOn() && heatingRate > 0) {
-            greenhouse.temperature += heatingRate;
-        }
+        greenhouse.temperature += heatingRate;
     }
 
     // Güncel ısıtma hızını döndürür

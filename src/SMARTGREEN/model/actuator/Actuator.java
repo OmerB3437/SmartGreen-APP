@@ -2,50 +2,85 @@ package SMARTGREEN.model.actuator;
 
 import SMARTGREEN.model.greenhouse.Greenhouse;
 
-/**
- * Sera içindeki aktüatörler (ısıtma, soğutma, sulama, aydınlatma, havalandırma)
- * için ortak kimlik, açma/kapama durumu ve etki uygulama sözleşmesini sunan soyut temel sınıf.
- */
 public abstract class Actuator {
-    // Aktüatörün değişmez benzersiz kimliği
-    protected final String id;
-    // Aktüatörün güncel çalışma durumu (true: açık, false: kapalı)
-    protected boolean isOn;
+    public final String id;
+    public boolean isOn;
+    private final double minSafe;
+    private final double maxSafe;
+    private final String label;
 
-    // Geçerli bir kimlik ve başlangıç durumu ile aktüatör nesnesi oluşturur
-    public Actuator(String id, boolean isOn) {
+    public Actuator(String id, boolean isOn, double minSafe, double maxSafe, String label) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Actuator id cannot be null or blank.");
         }
+        if (label == null || label.isBlank()) {
+            throw new IllegalArgumentException("Actuator label cannot be null or blank.");
+        }
+        if (Double.isNaN(minSafe) || Double.isNaN(maxSafe) || minSafe > maxSafe) {
+            throw new IllegalArgumentException("Invalid safe range: minSafe=" + minSafe + ", maxSafe=" + maxSafe);
+        }
         this.id = id;
         this.isOn = isOn;
+        this.minSafe = minSafe;
+        this.maxSafe = maxSafe;
+        this.label = label;
     }
 
-    // Aktüatörü açık konuma getirir
     public void turnOn() {
         this.isOn = true;
     }
 
-    // Aktüatörü kapalı konuma getirir
     public void turnOff() {
         this.isOn = false;
     }
 
-    // Aktüatörün açık olup olmadığını döndürür
     public boolean isOn() {
         return isOn;
     }
 
-    // Aktüatör kimliğini döndürür
     public String getId() {
         return id;
     }
 
-    // Varsayılan görünen ad olarak aktüatör kimliğini döndürür
     public String getName() {
-        return id;
+        return label;
     }
 
-    // Aktüatörün sera ortamına uygulayacağı etkiyi alt sınıflarda tanımlar
+    // Her aktüatör kendi sensör değerini Greenhouse'tan okur
+    public abstract double readValue(Greenhouse greenhouse);
+
+    // Ortak aralık kontrolü: tek yerde yazılır, tüm aktüatörler kullanır
+    public void control(Greenhouse greenhouse) {
+        if (greenhouse == null) {
+            return;
+        }
+        double value = readValue(greenhouse);
+        if (Double.isNaN(value)) {
+            System.out.println(label + " geçersiz sensör değeri");
+            turnOff();
+            return;
+        }
+
+        if (value >= minSafe && value <= maxSafe) {
+            System.out.println(label + " güvenli aralıkta");
+            turnOff();
+        } else if (value < minSafe) {
+            onLowValue(greenhouse);
+        } else {
+            onHighValue(greenhouse);
+        }
+    }
+
+    public void onLowValue(Greenhouse greenhouse) {
+        System.out.println(label + " düşük, açılıyor");
+        turnOn();
+        applyEffect(greenhouse);
+    }
+
+    public void onHighValue(Greenhouse greenhouse) {
+        System.out.println(label + " yüksek uyarı");
+        turnOff();
+    }
+
     public abstract void applyEffect(Greenhouse greenhouse);
 }

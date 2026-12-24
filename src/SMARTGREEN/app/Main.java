@@ -43,87 +43,61 @@ public class Main {
             }
             System.out.println();
         }
-        read();
     }
     public static void read() {
-        Scanner scanner = new Scanner(System.in);
+        read(new Scanner(System.in));
+    }
+
+    public static void read(Scanner scanner) {
         Greenhouse greenhouse = new Greenhouse();
-        HeatingSystem heater = new HeatingSystem("HEAT-01", false, 1.5);
-        CoolingSystem cooler = new CoolingSystem("COOL-01", false, 2.0);
-        IrrigationSystem watering = new IrrigationSystem("WATER-01",false,3.0);
-        VentilationSystem ventilation =new VentilationSystem("VENTILATION-01",false,4.0);
-        LightingSystem lighting =new LightingSystem("LIGHT-01",false,2.5);
-        //sıcaklık
+
+        // Sensör okumaları
         System.out.println("Güncel sıcaklık girin:");
         greenhouse.temperature = scanner.nextDouble();
-        if (greenhouse.temperature >= 15.0 && greenhouse.temperature <= 30.0) {
-            System.out.println("Sıcaklık güvenli aralıkta");
-            if(heater.isOn()){
-                heater.turnOff();
-            }if(cooler.isOn()){
-                cooler.turnOff();
-            }
-        } else if(greenhouse.temperature>30) {
-            System.out.println("Sıcaklık güvenli aralıkta değil uyarı çalışsın");
-            cooler.turnOn();
-            cooler.applyEffect(greenhouse);
-        }else{
-            System.out.println("sıcaklık güvenli aralıkta değil");
-            heater.turnOn();
-            heater.applyEffect(greenhouse);
-        }
-        //sulama
+
         System.out.println("Güncel su oranı nedir:");
         greenhouse.soilMoisture = scanner.nextDouble();
-        if (greenhouse.soilMoisture >= 30.0 && greenhouse.soilMoisture <= 70.0) {
-            System.out.println("Su yeterli");
-            if(watering.isOn()){
-               watering.turnOff();
-            }
-        } else if (greenhouse.soilMoisture > 70.0) {
-            System.out.println("Su fazla uyarı");
-        } else {
-            System.out.println("Su az sulama sistemi açılsın");
-            watering.turnOn();
-            watering.applyEffect(greenhouse);
-        }
-        //ışıklandıma
+
         System.out.println("Işık miktarı nedir?");
-        greenhouse.lightLevel=scanner.nextDouble();
-        if(greenhouse.lightLevel>=300&& greenhouse.lightLevel<=500){
-            System.out.println("Işık yeterli");
-            lighting.turnOff();
-    }else if(greenhouse.lightLevel<300){
-            System.out.println("Işık az ışıklandırma açılsın");
-            lighting.turnOn();
-            lighting.applyEffect(greenhouse);
-        }else{
-            System.out.println("Işık fazla uyarı verilsin");
-            lighting.turnOff();
-        }
-        //havalandırma
+        greenhouse.lightLevel = scanner.nextDouble();
+
         System.out.println("Hava miktarı nedir?");
-        greenhouse.ventilationLevel=scanner.nextDouble();
-        if(greenhouse.ventilationLevel>=10&& greenhouse.ventilationLevel<=50){
-            System.out.println("Hava yeterli");
-            ventilation.turnOff();
-        }else if(greenhouse.ventilationLevel<100){
-            System.out.println("Hava az havalandırma açılsın");
-            ventilation.turnOn();
-            ventilation.applyEffect(greenhouse);
-        }else{
-            System.out.println("Hava fazla uyarı verilsin");
-            ventilation.turnOff();
+        greenhouse.ventilationLevel = scanner.nextDouble();
+
+        // Aktüatör kurulumu (çapraz kapatma referansı bağlanır)
+        HeatingSystem heater = new HeatingSystem("HEAT-01", false, 1.5);
+        CoolingSystem cooler = new CoolingSystem("COOL-01", false, 2.0, heater);
+        IrrigationSystem watering = new IrrigationSystem("WATER-01", false, 3.0);
+        LightingSystem lighting = new LightingSystem("LIGHT-01", false, 2.5);
+        VentilationSystem ventilation = new VentilationSystem("VENTILATION-01", false, 4.0);
+
+        List<Actuator> actuators = List.of(heater, cooler, watering, lighting, ventilation);
+
+        // Sıcaklık, nem, ışık ve havalandırma kontrolü
+        for (Actuator actuator : actuators) {
+            if (actuator == heater && greenhouse.temperature >= 15.0) {
+                heater.turnOff();
+                continue;
+            }
+            if (actuator == cooler && greenhouse.temperature <= 30.0) {
+                cooler.turnOff();
+                continue;
+            }
+            actuator.control(greenhouse);
         }
+
+        // Güncel sera değerleri
         System.out.printf("Güncel Durum -> Sıcaklık: %.2f | Nem: %.2f | Işık: %.2f | Hava: %.2f%n",
                 greenhouse.temperature, greenhouse.soilMoisture,
                 greenhouse.lightLevel, greenhouse.ventilationLevel);
 
-        scanner.close();
-
+        // Polimorfik aktüatör durum raporu
+        for (Actuator actuator : actuators) {
+            System.out.println("- " + actuator.getName() + " [" + actuator.getId() + "]: "
+                    + (actuator.isOn() ? "AÇIK" : "KAPALI"));
+        }
     }
-
-
+}
     public static void plantControl() {
 
         Plant[] plants = { new Tomato(), new Cucumber(), new Lettuce(), new Pepper() };

@@ -5,13 +5,13 @@ package SMARTGREEN.model.actuator;
  * Tüketim, dolum ve kapasite sınırlarını güvenli şekilde kontrol eder.
  */
 public class WaterTank {
-    private double capacity;      // Depo kapasitesi
-    private double currentLevel;  // Depodaki mevcut su
+    private final double capacity; // Depo maksimum kapasitesi (litre / birim)
+    private double currentLevel; // Depodaki güncel kullanılabilir su miktarı
 
     // Kapasite ve başlangıç seviyesini 0 ile kapasite aralığına sınırlandırarak depo oluşturur
     public WaterTank(double capacity, double initialLevel) {
-        this.capacity = Math.max(0.0, capacity);
-        this.currentLevel = Math.min(Math.max(0.0, initialLevel), this.capacity);
+        this.capacity = sanitizeNonNegative(capacity);
+        this.currentLevel = clamp(initialLevel, 0.0, this.capacity);
     }
 
     // Deponun tam dolu olup olmadığını döndürür
@@ -26,12 +26,12 @@ public class WaterTank {
 
     // İstenen miktar için yeterli su bulunup bulunmadığını kontrol eder
     public boolean hasEnoughWater(double amount) {
-        return amount > 0 && currentLevel >= amount;
+        return isValidPositive(amount) && currentLevel >= amount;
     }
 
     // İstenen miktar kadar suyu tüketir ve fiilen kullanılan miktarı döndürür
     public double consumeWater(double amount) {
-        if (amount <= 0 || isEmpty()) {
+        if (!isValidPositive(amount) || isEmpty()) {
             return 0.0;
         }
         double used = Math.min(currentLevel, amount);
@@ -46,10 +46,15 @@ public class WaterTank {
 
     // Pozitif miktarda suyu kapasiteyi aşmayacak şekilde depoya ekler
     public void addWater(double amount) {
-        if (amount <= 0) {
+        if (!isValidPositive(amount)) {
             return;
         }
         this.currentLevel = Math.min(this.capacity, this.currentLevel + amount);
+    }
+
+    // Doluluk oranını 0.0 - 1.0 aralığında döndürür (kapasite 0 ise 0.0)
+    public double getFillRatio() {
+        return capacity <= 0.0 ? 0.0 : currentLevel / capacity;
     }
 
     // Deponun maksimum kapasitesini döndürür
@@ -60,5 +65,24 @@ public class WaterTank {
     // Depodaki mevcut su miktarını döndürür
     public double getCurrentLevel() {
         return currentLevel;
+    }
+
+    // Negatif veya geçersiz (NaN/Sonsuz) kapasite değerlerini 0.0'a çeker
+    private static double sanitizeNonNegative(double value) {
+        if (Double.isNaN(value) || Double.isInfinite(value) || value < 0.0) {
+            return 0.0;
+        }
+        return value;
+    }
+
+    // Değeri [min, max] aralığına sınırlar
+    private static double clamp(double value, double min, double max) {
+        double safeValue = sanitizeNonNegative(value);
+        return Math.min(Math.max(min, safeValue), max);
+    }
+
+    // Tüketim ve ekleme işlemlerinde pozitif ve sonlu miktar kontrolü yapar
+    private static boolean isValidPositive(double amount) {
+        return !Double.isNaN(amount) && !Double.isInfinite(amount) && amount > 0.0;
     }
 }
