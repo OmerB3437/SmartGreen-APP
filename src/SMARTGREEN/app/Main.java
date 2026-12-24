@@ -1,5 +1,3 @@
-package SMARTGREEN.app;
-
 import SMARTGREEN.model.actuator.*;
 import SMARTGREEN.model.greenhouse.Greenhouse;
 import SMARTGREEN.model.sensor.*;
@@ -129,6 +127,9 @@ public class Main {
             System.out.println("Işık uygun değil!");
         }
     }
-}}
+}
+
+void main() {
+}
 
 

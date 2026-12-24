@@ -132,8 +132,8 @@ public class Plant {
         return  false ;
     }
 
-    public void isSoilMoistureOptimal(int i) {
-        return;
+    public boolean isSoilMoistureOptimal(int i) {
+        return false;
     }
 }
 
