@@ -5,6 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import SMARTGREEN.model.plant.*;
+import SMARTGREEN.automation.AutomationController;
+import SMARTGREEN.model.monitoring.Alert;
+import SMARTGREEN.model.monitoring.EventLog;
+import SMARTGREEN.model.monitoring.Report;
+import SMARTGREEN.repository.PlantRepository;
+import SMARTGREEN.repository.SensorRepository;
+import SMARTGREEN.service.ManualControlService;
+import SMARTGREEN.service.MonitoringService;
+import SMARTGREEN.service.PlantService;
+import SMARTGREEN.service.SensorService;
+import SMARTGREEN.simulation.SimulationEngine;
+import java.time.LocalDate;
 
 public class Main {
     public static void main(String[] args){
@@ -129,7 +141,142 @@ public class Main {
     }
 }
 
-void main() {
-}
 
+    // ---------------------------------------------------------------
+    // 3. Tüm sistem: repository -> service -> otomasyon -> simülasyon -> izleme -> rapor
+    // ---------------------------------------------------------------
+    public static void systemDemo() {
+        System.out.println("\n========== 3. TÜM SİSTEM ==========");
+
+        // Repository ve servisler
+        SensorService sensorService = new SensorService(new SensorRepository());
+        PlantService plantService = new PlantService(new PlantRepository());
+        MonitoringService monitoring = new MonitoringService(sensorService);
+        ManualControlService manualControl = new ManualControlService();
+
+        // Sensörler: sıcak bir gün senaryosu (içeride 32°C, dışarıda 30°C)
+        TemperatureSensor temp = new TemperatureSensor("T-01", "Sera Sıcaklık", "Bölge A", 32.0, 30.0);
+        HumiditySensor humidity = new HumiditySensor("H-01", "Sera Nem", "Bölge A");
+        SoilMoistureSensor soil = new SoilMoistureSensor("S-01", "Toprak Nem", "Bölge A", 45.0);
+        LightSensor light = new LightSensor("L-01", "Sera Işık", "Bölge A");
+        sensorService.addSensor(temp);
+        sensorService.addSensor(humidity);
+        sensorService.addSensor(soil);
+        sensorService.addSensor(light);
+
+        // Exception handling: aynı ID ile ikinci sensör eklenemez
+        try {
+            sensorService.addSensor(new TemperatureSensor("T-01", "Kopya", "Bölge B"));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Beklenen hata: " + e.getMessage());
+        }
+
+        // Bitkiler ve hedef bitki profili
+        plantService.addPlant(new Tomato(), new Lettuce(), new Pepper(), new Cucumber());
+        Plant tomato = plantService.findPlant("Tomato");
+        PlantProfile profile = new PlantProfile(1, "Domates Sırası", tomato, LocalDate.now(), "Bölge A");
+        plantService.printSummary();
+
+        // Aktüatörler (ısıtıcı ve soğutucu birbirine bağlı)
+        HeatingSystem heater = new HeatingSystem("HEAT-01", false, 1.5);
+        CoolingSystem cooler = new CoolingSystem("COOL-01", false, 2.0, heater);
+        IrrigationSystem irrigation = new IrrigationSystem("WATER-01", false, 6.0);
+        LightingSystem lighting = new LightingSystem("LIGHT-01", false, 3000.0);
+        VentilationSystem ventilation = new VentilationSystem("FAN-01", false, 4.0);
+        List<Actuator> actuators = List.of(heater, cooler, irrigation, lighting, ventilation);
+
+        // Otomasyon kararları bitkinin ideal değerlerine göre verir
+        AutomationController automation = new AutomationController(sensorService, tomato);
+        for (Actuator actuator : actuators) {
+            automation.addActuator(actuator);
+            manualControl.addActuator(actuator);
+        }
+
+        Greenhouse greenhouse = new Greenhouse();
+        SimulationEngine engine = new SimulationEngine(sensorService, greenhouse, actuators);
+        EventLog eventLog = new EventLog();
+        WaterTank tank = new WaterTank(100.0, 80.0);
+
+        // Simülasyon: her adımda otomasyon karar verir, motor etkileri uygular
+        engine.startSimulation();
+        for (int step = 1; step <= 5; step++) {
+            System.out.println("\n##### SERA ADIMI " + step + " #####");
+            syncGreenhouse(greenhouse, temp, humidity, soil, light);
+            double[] before = snapshot(greenhouse);
+
+            automation.runCycle();           // hangi cihaz açılacak?
+            engine.runSimulationStep();      // sensörleri oku + açık cihazların etkisini uygula
+            pushEffectsToSensors(greenhouse, before, temp, humidity, soil, light);
+
+            // Sulama açıksa depodan su harca
+            if (irrigation.isOn()) {
+                double used = tank.consumeWater(5.0);
+                System.out.printf("Depodan %.1f L su kullanıldı (kalan: %.1f L)%n", used, tank.getCurrentLevel());
+            }
+
+            // İzleme: domatesin ideal aralığı dışındaki değerler için Alert oluştur
+            checkAndLog(monitoring, eventLog, temp, tomato.getMinIdealTemperature(), tomato.getMaxIdealTemperature());
+            checkAndLog(monitoring, eventLog, soil, tomato.getMinIdealSoilMoisture(), tomato.getMaxIdealSoilMoisture());
+
+            // Büyüme kaydı (PlantProfile + GrowthRecord)
+            profile.addRecord(new GrowthRecord(LocalDate.now().plusDays(step), 10.0 + step * 1.5,
+                    temp.getCurrentValue(), humidity.getCurrentValue(),
+                    soil.getCurrentValue(), light.getCurrentValue()));
+        }
+        engine.stopSimulation();
+
+        // Manuel kontrol: ID veya isimle
+        System.out.println("\n--- Manuel Kontrol ---");
+        manualControl.turnOn(ventilation); // overloading: nesne ile
+        manualControl.printStatus();
+        manualControl.turnAllOff();
+
+        // Exception handling: olmayan sensör
+        try {
+            sensorService.findSensor("YOK-01");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Beklenen hata: " + e.getMessage());
+        }
+
+        // Özet ve rapor
+        System.out.println("\n--- Özet ---");
+        System.out.println("Son büyüme kaydı: " + profile.getLatestRecord());
+        System.out.println("Toplam kayıt: " + profile.getRecordCount());
+        sensorService.printSummary();
+        monitoring.printSummary();
+        automation.printSummary();
+        System.out.println(new Report(eventLog));
+    }
+
+    // Sensör değerlerini Greenhouse'a kopyalar (tek doğru kaynak: sensörler)
+    private static void syncGreenhouse(Greenhouse g, Sensor t, Sensor h, Sensor s, Sensor l) {
+        g.temperature = t.getCurrentValue();
+        g.humidity = h.getCurrentValue();
+        g.soilMoisture = s.getCurrentValue();
+        g.lightLevel = l.getCurrentValue();
+        g.stepCount++;
+    }
+
+    private static double[] snapshot(Greenhouse g) {
+        return new double[] { g.temperature, g.humidity, g.soilMoisture, g.lightLevel };
+    }
+
+    // Aktüatörlerin Greenhouse'ta yaptığı değişikliği sensörlere aktarır,
+    // yoksa bir sonraki okumada bu etki kaybolur
+    private static void pushEffectsToSensors(Greenhouse g, double[] before,
+                                             Sensor t, Sensor h, Sensor s, Sensor l) {
+        t.applyActuatorEffect(g.temperature - before[0]);
+        h.applyActuatorEffect(g.humidity - before[1]);
+        s.applyActuatorEffect(g.soilMoisture - before[2]);
+        l.applyActuatorEffect(g.lightLevel - before[3]);
+    }
+
+    // Değer güvenli değilse MonitoringService uyarı yazar, EventLog'a Alert eklenir
+    private static void checkAndLog(MonitoringService monitoring, EventLog log,
+                                    Sensor sensor, double min, double max) {
+        if (!monitoring.checkSensor(sensor.getId(), min, max)) { // ID ile kontrol
+            log.addAlert(new Alert(sensor, min, max, Alert.Severity.WARNING));
+        }
+    }
+}
 
