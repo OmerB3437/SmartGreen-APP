@@ -25,41 +25,39 @@ public class MonitoringService {
         this.sensorService = sensorService;
     }
 
-    /**
-     * Sensörün son değerinin min ile max arasında olup olmadığını kontrol eder.
-     * Yeni ölçüm almaz, sadece son değere bakar (getCurrentValue).
-     * Değilse uyarı kaydedilir ve ekrana yazdırılır.
-     * @param sensorName kontrol edilecek sensörün adı
+       /**
+     * Sensörü ID ile bulur ve son değerini kontrol eder.
+     * @param sensorId kontrol edilecek sensörün ID'si
      * @param min en düşük güvenli değer
      * @param max en yüksek güvenli değer
      * @return değer güvenliyse true, değilse false
      */
-    public boolean checkSensor(String sensorName, double min, double max) {
+    public boolean checkSensor(String sensorId, double min, double max) {
+        return checkSensor(sensorService.findSensor(sensorId), min, max);
+    }
+
+    /**
+     * Aşırı yüklenmiş (overloading) versiyon: sensör nesnesini doğrudan kontrol eder.
+     * Yeni ölçüm almaz, sadece son değere bakar (getCurrentValue).
+     * Değer aralık dışındaysa uyarı kaydedilir ve ekrana yazdırılır.
+     */
+    public boolean checkSensor(Sensor sensor, double min, double max) {
+        if (sensor == null) {
+            throw new IllegalArgumentException("Sensor cannot be null.");
+        }
         if (min > max) {
             throw new IllegalArgumentException("min cannot be greater than max.");
         }
-        double value = sensorService.findSensor(sensorName).getCurrentValue();
+        double value = sensor.getCurrentValue();
         if (value < min || value > max) {
-            String warning = "WARNING: " + sensorName + " = " + value
-                    + " (safe range: " + min + " - " + max + ")";
+            String warning = String.format("WARNING: %s = %.2f %s (safe range: %.1f - %.1f)",
+                    sensor.getName(), value, sensor.getUnit(), min, max);
             warnings.add(warning);
             System.out.println(warning);
             return false;
         }
         return true;
     }
-
-    /**
-     * Aşırı yüklenmiş (overloading) versiyon: sensör nesnesini doğrudan kontrol eder.
-     * @param sensor kontrol edilecek sensör
-     * @param min en düşük güvenli değer
-     * @param max en yüksek güvenli değer
-     * @return değer güvenliyse true, değilse false
-     */
-    public boolean checkSensor(Sensor sensor, double min, double max) {
-        return checkSensor(sensor.getName(), min, max);
-    }
-
     /**
      * Tüm uyarıların bir kopyasını döndürür (orijinal liste değiştirilemesin diye).
      * @return uyarı mesajları listesi
