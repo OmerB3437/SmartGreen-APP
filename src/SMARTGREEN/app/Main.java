@@ -111,7 +111,7 @@ public class Main {
                     + (actuator.isOn() ? "AÇIK" : "KAPALI"));
         }
     }
-}
+
     public static void plantControl() {
 
         Plant[] plants = { new Tomato(), new Cucumber(), new Lettuce(), new Pepper() };
