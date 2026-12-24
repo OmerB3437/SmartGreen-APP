@@ -12,29 +12,27 @@ import SMARTGREEN.model.sensor.LightSensor;
 import SMARTGREEN.model.sensor.Sensor;
 import SMARTGREEN.model.sensor.SoilMoistureSensor;
 import SMARTGREEN.model.sensor.TemperatureSensor;
+import SMARTGREEN.service.SensorService;
 
 import java.util.ArrayList;
 import java.util.List;
 
 // Sensör değerlerini bitkinin ideal değerleriyle karşılaştırıp
-// aktüatörleri otomatik açıp kapatan kontrolcü
+// aktüatörleri otomatik açıp kapatan kontrolcü.
+// Sensör listesini kendisi tutmaz; sensörleri her döngüde SensorService'ten alır.
 public class AutomationController {
 
-    private final List<Sensor> sensors = new ArrayList<>();     // izlenen sensörler
+    private final SensorService sensorService;                  // sensörlerin alındığı servis
     private final List<Actuator> actuators = new ArrayList<>(); // kontrol edilen aktüatörler
     private Plant targetPlant;                                  // ideal değerleri kullanılan bitki
     private boolean enabled = true;                             // otomasyon açık mı
 
-    public AutomationController(Plant targetPlant) {
-        setTargetPlant(targetPlant);
-    }
-
-    // Yeni sensör ekler, null ise hata verir
-    public void addSensor(Sensor sensor) {
-        if (sensor == null) {
-            throw new IllegalArgumentException("Sensor cannot be null.");
+    public AutomationController(SensorService sensorService, Plant targetPlant) {
+        if (sensorService == null) {
+            throw new IllegalArgumentException("SensorService cannot be null.");
         }
-        sensors.add(sensor);
+        this.sensorService = sensorService;
+        setTargetPlant(targetPlant);
     }
 
     // Yeni aktüatör ekler, null ise hata verir
@@ -67,16 +65,17 @@ public class AutomationController {
         return enabled;
     }
 
-    // Tek bir kontrol döngüsü: her sensörü okur ve gerekli aktüatörü açar/kapatır
+    // Tek bir kontrol döngüsü: aktif sensörlerin son değerine bakar ve gerekli aktüatörü açar/kapatır.
+    // Yeni ölçümü SimulationEngine aldığı için burada readValue() değil getCurrentValue() kullanılır.
     public void runCycle() {
         if (!enabled) {
             System.out.println("Automation is OFF, cycle skipped.");
             return;
         }
-        for (Sensor sensor : sensors) {
+        for (Sensor sensor : sensorService.getActiveSensors()) {
             // Exception handling: bir sensördeki hata diğerlerini durdurmasın
             try {
-                double value = sensor.readValue(); // polymorphism: her sensör kendi değerini hesaplar
+                double value = sensor.getCurrentValue(); // son ölçülen değer
                 control(sensor, value);
             } catch (Exception e) {
                 System.out.println("Error in " + sensor.getName() + ": " + e.getMessage());
@@ -128,11 +127,16 @@ public class AutomationController {
         }
     }
 
+    // Otomasyonun kısa özetini yazdırır
+    public void printSummary() {
+        System.out.println("[Automation] " + this);
+    }
+
     // Overriding: kontrolcünün kısa özetini döndürür
     @Override
     public String toString() {
         return "AutomationController [plant=" + targetPlant.getName()
-                + ", sensors=" + sensors.size()
+                + ", sensors=" + sensorService.getActiveSensors().size()
                 + ", actuators=" + actuators.size()
                 + ", enabled=" + enabled + "]";
     }
