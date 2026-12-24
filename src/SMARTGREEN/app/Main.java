@@ -227,7 +227,7 @@ public class Main {
 
         // Manuel kontrol: ID veya isimle
         System.out.println("\n--- Manuel Kontrol ---");
-        manualControl.turnOn(ventilation); // overloading: nesne ile
+       manualControl.turnOn(ventilation); // overloading: nesne ile
         manualControl.printStatus();
         manualControl.turnAllOff();
 
@@ -274,7 +274,7 @@ public class Main {
     // Değer güvenli değilse MonitoringService uyarı yazar, EventLog'a Alert eklenir
     private static void checkAndLog(MonitoringService monitoring, EventLog log,
                                     Sensor sensor, double min, double max) {
-        if (!monitoring.checkSensor(sensor.getId(), min, max)) { // ID ile kontrol
+   if (!monitoring.checkSensor(sensor.getId(), min, max)) { // ID ile kontrol
             log.addAlert(new Alert(sensor, min, max, Alert.Severity.WARNING));
         }
     }
