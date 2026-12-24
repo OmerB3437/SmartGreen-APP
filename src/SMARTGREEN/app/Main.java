@@ -1,3 +1,4 @@
+package SMARTGREEN.app;
 import SMARTGREEN.model.actuator.*;
 import SMARTGREEN.model.greenhouse.Greenhouse;
 import SMARTGREEN.model.sensor.*;
@@ -52,7 +53,10 @@ public class Main {
                         sensor.getUnit());
             }
             System.out.println();
-        }
+      }
+        plantControl(); 
+        systemDemo();   
+        SMARTGREEN.console.ConsoleMenu.main(args);
     }
     public static void read() {
         read(new Scanner(System.in));
@@ -115,19 +119,19 @@ public class Main {
      for(Plant plant : plants) {
          System.out.println("___"+  plant.getName() + "___");
 
-         if(plant.isTemparatureOptimal(25)){
+             if(plant.isTemparatureOptimal(25)){
              System.out.println("sıcaklık uygun");
 
          }else {
              System.out.println("sıcaklık uygun degil");
          }
-         if(plant.isHumidityOptimal(60)) {
+             if(plant.isHudimityOptimal(60.0)) {
             System.out.println("Hava nemi uygun");
         } else {
             System.out.println("Hava nemi uygun değil!");
         }
 
-        if (plant.isSoilMoistureOptimal(50)) {
+            if (plant.isSoilMoisture(50.0)) {
             System.out.println("Toprak nemi uygun");
         } else {
             System.out.println("Toprak nemi uygun değil!");
