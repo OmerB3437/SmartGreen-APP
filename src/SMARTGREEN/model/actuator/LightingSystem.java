@@ -38,20 +38,20 @@ public class LightingSystem extends Actuator {
 
     // Sera nesnesinden güncel ışık miktarını okur
     @Override
-    protected double readValue(Greenhouse greenhouse) {
+    public double readValue(Greenhouse greenhouse) {
         return greenhouse.lightLevel;
     }
 
     // Işık güvenli aralığın altına indiğinde aydınlatmayı açıp etki uygular
     @Override
-    protected void onLowValue(Greenhouse greenhouse) {
+    public void onLowValue(Greenhouse greenhouse) {
         turnOn();
         applyEffect(greenhouse);
     }
 
     // Işık güvenli aralığın üzerine çıktığında aydınlatmayı kapatır
     @Override
-    protected void onHighValue(Greenhouse greenhouse) {
+    public void onHighValue(Greenhouse greenhouse) {
         turnOff();
     }
 

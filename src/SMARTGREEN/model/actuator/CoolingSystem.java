@@ -39,15 +39,15 @@ public class CoolingSystem extends Actuator {
         }
     }
 
-    // Sera nesnesinden güncel sıcaklık değerini okur
+    // Sera nesnesinden güncel sıcaklık değerini okur (Actuator ile aynı görünürlük: public)
     @Override
-    protected double readValue(Greenhouse greenhouse) {
-        return greenhouse.temperature;
+    public double readValue(Greenhouse greenhouse) {
+        return greenhouse == null ? 0.0 : greenhouse.temperature;
     }
 
     // Sıcaklık güvenli aralığın üzerine çıktığında ısıtıcıyı kapatıp soğutmayı devreye alır
     @Override
-    protected void onHighValue(Greenhouse greenhouse) {
+    public void onHighValue(Greenhouse greenhouse) {
         if (pairedHeater != null) {
             pairedHeater.turnOff();
         }

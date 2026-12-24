@@ -38,20 +38,20 @@ public class VentilationSystem extends Actuator {
 
     // Sera nesnesinden güncel havalandırma seviyesini okur
     @Override
-    protected double readValue(Greenhouse greenhouse) {
-        return greenhouse.ventilationLevel;
+    public double readValue(Greenhouse greenhouse) {
+        return greenhouse == null ? 0.0 : greenhouse.ventilationLevel;
     }
 
     // Hava güvenli aralığın altına indiğinde havalandırmayı açıp etki uygular
     @Override
-    protected void onLowValue(Greenhouse greenhouse) {
+    public void onLowValue(Greenhouse greenhouse) {
         turnOn();
         applyEffect(greenhouse);
     }
 
     // Hava güvenli aralığın üzerine çıktığında havalandırmayı kapatır
     @Override
-    protected void onHighValue(Greenhouse greenhouse) {
+    public void onHighValue(Greenhouse greenhouse) {
         turnOff();
     }
 
