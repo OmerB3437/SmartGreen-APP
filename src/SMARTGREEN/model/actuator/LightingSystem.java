@@ -1,20 +1,76 @@
 package SMARTGREEN.model.actuator;
 
 import SMARTGREEN.model.greenhouse.Greenhouse;
+import SMARTGREEN.model.monitoring.Alert;
+import SMARTGREEN.model.plant.Plant;
+import SMARTGREEN.model.sensor.Sensor;
 
 /**
- * Sera içindeki ışık seviyesini artırmaktan sorumlu aktüatör.
+ * Sera ışık seviyesini artıran aydınlatma aktüatörü.
+ * Işık bitkinin alt sınırının altına düşünce Alert oluşturur ve aydınlatmayı açar.
  */
 public class LightingSystem extends Actuator {
-
+    // Her adımda ışık seviyesine eklenecek değer (lux)
     private double lightRate;
+    // Henüz çözülmemiş son uyarı
+    private Alert activeAlert;
 
     public LightingSystem(String id, boolean isOn, double lightRate) {
-        // Işık güvenli aralığı: 15.000 - 25.000 lux
         super(id, isOn, 15000.0, 25000.0,
-                "Işık Seviyesi / Aydınlatma");
-
+                "Işık Seviyesi / Aydınlatma", PlantMetric.LIGHT);
         setLightRate(lightRate);
+    }
+
+    // Işık düşükse Alert oluşturur ve aydınlatmayı aynı anda açar
+    public Alert alertVeAydinlat(Sensor sensor, Plant plant, Greenhouse greenhouse) {
+        if (sensor == null || plant == null || greenhouse == null) {
+            return null;
+        }
+        SafeRange range = resolveRange(plant);
+
+        boolean noActiveAlert = activeAlert == null || activeAlert.isResolved();
+
+        if (noActiveAlert && sensor.getCurrentValue() < range.minSafe()) {
+            activeAlert = new Alert(sensor, range.minSafe(), range.maxSafe(),
+                    Alert.Severity.WARNING);
+            System.out.println(activeAlert.getMessage());
+        }
+
+        aydinlatAlert(activeAlert, greenhouse);
+        return activeAlert;
+    }
+
+    // Alert'teki güvenli aralığa göre bir aydınlatma adımı uygular
+    public void aydinlatAlert(Alert alert, Greenhouse greenhouse) {
+        if (alert == null || greenhouse == null || alert.isResolved()) {
+            return;
+        }
+
+        if (greenhouse.lightLevel < alert.getMinSafeValue()) {
+            startLighting(greenhouse);
+        }
+
+        if (greenhouse.lightLevel >= alert.getMinSafeValue()) {
+            turnOff();
+            if (greenhouse.lightLevel <= alert.getMaxSafeValue()) {
+                alert.resolve();
+            }
+        }
+    }
+
+    private void startLighting(Greenhouse greenhouse) {
+        turnOn();
+        applyEffect(greenhouse);
+    }
+
+    @Override
+    public void onLowValue(Greenhouse greenhouse, Plant plant) {
+        startLighting(greenhouse);
+    }
+
+    @Override
+    public void onHighValue(Greenhouse greenhouse, Plant plant) {
+        turnOff();
     }
 
     @Override
@@ -33,32 +89,16 @@ public class LightingSystem extends Actuator {
         }
     }
 
-    // Greenhouse üzerinden güncel ışık değerini okur
     @Override
     public double readValue(Greenhouse greenhouse) {
-        return greenhouse.lightLevel;
+        return greenhouse == null ? Double.NaN : greenhouse.lightLevel;
     }
 
-    // Işık düşükse aydınlatmayı açar
-    @Override
-    public void onLowValue(Greenhouse greenhouse) {
-        turnOn();
-        applyEffect(greenhouse);
-    }
-
-    // Işık yüksekse aydınlatmayı kapatır
-    @Override
-    public void onHighValue(Greenhouse greenhouse) {
-        turnOff();
-    }
-
-    // Aydınlatma açıksa sera ışığını artırır
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null || !isOn()) {
             return;
         }
-
         greenhouse.lightLevel += lightRate;
     }
 
@@ -68,10 +108,8 @@ public class LightingSystem extends Actuator {
 
     public void setLightRate(double lightRate) {
         if (!Double.isFinite(lightRate) || lightRate < 0.0) {
-            throw new IllegalArgumentException(
-                    "Işık artırma miktarı geçersiz.");
+            throw new IllegalArgumentException("Işık artırma miktarı geçersiz.");
         }
-
         this.lightRate = lightRate;
     }
 }

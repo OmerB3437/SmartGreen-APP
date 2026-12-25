@@ -1,32 +1,91 @@
 package SMARTGREEN.model.actuator;
 
 import SMARTGREEN.model.greenhouse.Greenhouse;
+import SMARTGREEN.model.monitoring.Alert;
+import SMARTGREEN.model.plant.Plant;
+import SMARTGREEN.model.sensor.Sensor;
 
 /**
- * Sera sıcaklığını artırmaktan sorumlu ısıtma aktüatörü sınıfı.
- * Güvenli sıcaklık aralığını (15.0 - 30.0 °C) denetler, sıcaklık düştüğünde
- * eşleşen soğutucuyu kapatıp ısıtmayı devreye alır ve açıkken sıcaklığı artırır.
+ * Sera sıcaklığını artıran ısıtma aktüatörü.
+ * Sıcaklık bitkinin alt sınırının altına düşünce Alert oluşturur ve ısıtmayı açar.
  */
 public class HeatingSystem extends Actuator {
-    // Tek etki uygulamasında sıcaklığa eklenecek değer (°C)
+    // Her adımda sıcaklığa eklenecek değer (°C)
     private double heatingRate;
-    // Sıcaklık düştüğünde otomatik kapatılacak eşleşen soğutma aktüatörü
+    // Isıtma başlarken kapatılacak soğutucu
     private final Actuator pairedCooler;
+    // Henüz çözülmemiş son uyarı
+    private Alert activeAlert;
 
-    // Kimlik, başlangıç durumu, ısıtma hızı ve eşleşen soğutucu ile ısıtma sistemi oluşturur
     public HeatingSystem(String id, boolean isOn, double heatingRate, Actuator pairedCooler) {
-        // Güvenli sıcaklık eşiklerini (15.0 - 30.0 °C) ve etiketi üst sınıfa iletir
-        super(id, isOn, 15.0, 40.0, "Sıcaklık / Isıtıcı");
+        super(id, isOn, 15.0, 30.0, "Sıcaklık / Isıtıcı");
         setHeatingRate(heatingRate);
         this.pairedCooler = pairedCooler;
     }
 
-    // Eşleşen soğutucu olmadan ısıtma sistemi oluşturmak için aşırı yüklenmiş kurucu
     public HeatingSystem(String id, boolean isOn, double heatingRate) {
         this(id, isOn, heatingRate, null);
     }
 
-    // Isıtıcıyı açar ve konsola bilgilendirme mesajı yazar
+    // Sıcaklık düşükse Alert oluşturur ve ısıtmayı aynı anda açar
+    public Alert alertVeIsit(Sensor sensor, Plant plant, Greenhouse greenhouse) {
+        if (sensor == null || plant == null || greenhouse == null) {
+            return null;
+        }
+        double min = plant.getMinIdealTemperature();
+        double max = plant.getMaxIdealTemperature();
+
+        boolean noActiveAlert = activeAlert == null || activeAlert.isResolved();
+
+        if (noActiveAlert && sensor.getCurrentValue() < min) {
+            activeAlert = new Alert(sensor, min, max, Alert.Severity.WARNING);
+            System.out.println(activeAlert.getMessage());
+        }
+
+        isitAlert(activeAlert, greenhouse);
+        return activeAlert;
+    }
+
+    // Alert'teki güvenli aralığa göre bir ısıtma adımı uygular
+    public void isitAlert(Alert alert, Greenhouse greenhouse) {
+        if (alert == null || greenhouse == null || alert.isResolved()) {
+            return;
+        }
+        // Yalnızca sıcaklık uyarıları
+        if (!"°C".equals(alert.getUnit())) {
+            return;
+        }
+
+        if (greenhouse.temperature < alert.getMinSafeValue()) {
+            startHeating(greenhouse);
+        }
+
+        if (greenhouse.temperature >= alert.getMinSafeValue()) {
+            turnOff();
+            if (greenhouse.temperature <= alert.getMaxSafeValue()) {
+                alert.resolve();
+            }
+        }
+    }
+
+    private void startHeating(Greenhouse greenhouse) {
+        if (pairedCooler != null) {
+            pairedCooler.turnOff();
+        }
+        turnOn();
+        applyEffect(greenhouse);
+    }
+
+    @Override
+    public void onLowValue(Greenhouse greenhouse, Plant plant) {
+        startHeating(greenhouse);
+    }
+
+    @Override
+    public void onHighValue(Greenhouse greenhouse, Plant plant) {
+        turnOff();
+    }
+
     @Override
     public void turnOn() {
         if (!isOn) {
@@ -35,7 +94,6 @@ public class HeatingSystem extends Actuator {
         }
     }
 
-    // Isıtıcıyı kapatır ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOff() {
         if (isOn) {
@@ -44,29 +102,11 @@ public class HeatingSystem extends Actuator {
         }
     }
 
-    // Sera nesnesinden güncel sıcaklık değerini okur (Actuator ile aynı görünürlük: public)
     @Override
     public double readValue(Greenhouse greenhouse) {
-        return greenhouse == null ? 0.0 : greenhouse.temperature;
+        return greenhouse == null ? Double.NaN : greenhouse.temperature;
     }
 
-    // Sıcaklık güvenli aralığın altına indiğinde soğutucuyu kapatıp ısıtmayı açar
-    @Override
-    public void onLowValue(Greenhouse greenhouse) {
-        if (pairedCooler != null) {
-            pairedCooler.turnOff();
-        }
-        turnOn();
-        applyEffect(greenhouse);
-    }
-
-    // Sıcaklık güvenli aralığın üzerine çıktığında ısıtıcıyı kapalı tutar
-    @Override
-    public void onHighValue(Greenhouse greenhouse) {
-        turnOff();
-    }
-
-    // Sistem açıksa sera sıcaklığını ısıtma hızı kadar artırır
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null || !isOn()) {
@@ -75,12 +115,10 @@ public class HeatingSystem extends Actuator {
         greenhouse.temperature += heatingRate;
     }
 
-    // Güncel ısıtma hızını döndürür
     public double getHeatingRate() {
         return heatingRate;
     }
 
-    // Isıtma hızını negatif olmayacak şekilde günceller
     public void setHeatingRate(double heatingRate) {
         this.heatingRate = Math.max(0.0, heatingRate);
     }
