@@ -198,26 +198,31 @@ public class ConsoleMenu {
             @Override
             public List<String> listSensors() {
                 List<String> out = new ArrayList<>();
-                for (Sensor s : z().sensors) {
-                    out.add(String.format("%s (%s): %.2f %s",
-                            s.getName(), s.getLocation(), s.getCurrentValue(), s.getUnit()));
+                for (ZoneData zone : zones) {
+                    out.add("\n--- [" + zone.zoneName + " - " + zone.plant.getName() + "] ---");
+                    for (Sensor s : zone.sensors) {
+                        out.add(String.format("  %s (%s): %.2f %s",
+                                s.getName(), s.getLocation(), s.getCurrentValue(), s.getUnit()));
+                    }
                 }
                 return out;
             }
 
             @Override
             public void readAllSensors() {
-                ZoneData zone = z();
-                for (Sensor sensor : zone.sensors) {
-                    sensor.readValue();
-                    System.out.printf("%-22s : %.2f %s%n",
-                            sensor.getName(), sensor.getCurrentValue(), sensor.getUnit());
+                for (ZoneData zone : zones) {
+                    System.out.println("\n--- [" + zone.zoneName + " - " + zone.plant.getName() + "] ---");
+                    for (Sensor sensor : zone.sensors) {
+                        sensor.readValue();
+                        System.out.printf("  %-24s : %.2f %s%n",
+                                sensor.getName(), sensor.getCurrentValue(), sensor.getUnit());
+                    }
+                    zone.state.temperature = zone.sensors.get(0).getCurrentValue();
+                    zone.state.humidity = zone.sensors.get(1).getCurrentValue();
+                    zone.state.soilMoisture = zone.sensors.get(2).getCurrentValue();
+                    zone.state.lightLevel = zone.sensors.get(3).getCurrentValue();
+                    log("[" + zone.zoneName + "] Sensörler okundu ve bölge durumu güncellendi.");
                 }
-                zone.state.temperature = zone.sensors.get(0).getCurrentValue();
-                zone.state.humidity = zone.sensors.get(1).getCurrentValue();
-                zone.state.soilMoisture = zone.sensors.get(2).getCurrentValue();
-                zone.state.lightLevel = zone.sensors.get(3).getCurrentValue();
-                log("[" + zone.zoneName + "] Sensörler okundu ve bölge durumu güncellendi.");
             }
 
             @Override
@@ -377,6 +382,9 @@ public class ConsoleMenu {
     }
 
     private void manualActuatorMenu() {
+        System.out.println("\n--- Aktüatör Kontrolü ---");
+        zoneSelectionMenu();
+
         while (true) {
             System.out.println("\n--- Aktüatör Kontrolü [" + greenhouse.getActiveZoneLabel() + "] ---");
             System.out.println("1. Isıtma (HeatingSystem)");
@@ -402,7 +410,10 @@ public class ConsoleMenu {
     }
 
     private void manualEnvironmentMenu() {
-        System.out.println("\n--- Manuel Sera Değerleri [" + greenhouse.getActiveZoneLabel() + "] ---");
+        System.out.println("\n--- Manuel Sera Değerleri ---");
+        zoneSelectionMenu();
+
+        System.out.println("\nSeçilen bölge için yeni değerleri girin [" + greenhouse.getActiveZoneLabel() + "]:");
         double temp = readDouble("Sıcaklık (°C): ");
         double humidity = readDouble("Hava nemi (%): ");
         double soil = readDouble("Toprak nemi (%): ");
@@ -423,7 +434,7 @@ public class ConsoleMenu {
     }
 
     private void sensorMenu() {
-        System.out.println("\n--- Sensör İşlemleri [" + greenhouse.getActiveZoneLabel() + "] ---");
+        System.out.println("\n--- Sensör İşlemleri (Tüm Bölgeler) ---");
         System.out.println("1. Sensörleri Listele");
         System.out.println("2. Sensörleri Şimdi Oku");
         int sub = readInt("Seçiminiz: ");
@@ -445,7 +456,7 @@ public class ConsoleMenu {
     }
 
     private void simulationMenu() {
-        System.out.println("\n--- Simülasyon [" + greenhouse.getActiveZoneLabel() + "] ---");
+        System.out.println("\n--- Simülasyon ---");
         System.out.println("1. Simülasyonu Başlat (" + DEFAULT_SIMULATION_STEPS + " adım)");
         System.out.println("2. Tek Adım İlerlet");
         int sub = readInt("Seçiminiz: ");
