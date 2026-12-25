@@ -16,7 +16,7 @@ public class HeatingSystem extends Actuator {
     // Kimlik, başlangıç durumu, ısıtma hızı ve eşleşen soğutucu ile ısıtma sistemi oluşturur
     public HeatingSystem(String id, boolean isOn, double heatingRate, Actuator pairedCooler) {
         // Güvenli sıcaklık eşiklerini (15.0 - 30.0 °C) ve etiketi üst sınıfa iletir
-        super(id, isOn, 15.0, 30.0, "Sıcaklık / Isıtıcı");
+        super(id, isOn, 15.0, 40.0, "Sıcaklık / Isıtıcı");
         setHeatingRate(heatingRate);
         this.pairedCooler = pairedCooler;
     }

@@ -63,6 +63,10 @@ public class IrrigationSystem extends Actuator {
     }
 
     public void setIrrigationRate(double irrigationRate) {
-        this.irrigationRate = Math.max(0.0, irrigationRate);
+        if (!Double.isFinite(irrigationRate) || irrigationRate < 0) {
+            throw new IllegalArgumentException("Geçersiz sulama hızı");
+        }
+
+        this.irrigationRate = irrigationRate;
     }
 }

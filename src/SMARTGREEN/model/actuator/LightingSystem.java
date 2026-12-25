@@ -3,22 +3,20 @@ package SMARTGREEN.model.actuator;
 import SMARTGREEN.model.greenhouse.Greenhouse;
 
 /**
- * Sera içindeki aydınlatma seviyesini artırmaktan sorumlu aktüatör sınıfı.
- * Güvenli ışık aralığını (300.0 - 500.0) denetler, ışık düştüğünde aydınlatmayı
- * açıp ortam ışık değerini yükseltir ve üst eşikte sistemi kapatır.
+ * Sera içindeki ışık seviyesini artırmaktan sorumlu aktüatör.
  */
 public class LightingSystem extends Actuator {
-    // Tek etki uygulamasında ışık seviyesine eklenecek değer
+
     private double lightRate;
 
-    // Kimlik, başlangıç durumu ve ışık hızı ile aydınlatma sistemi oluşturur; hızı negatif olamaz
     public LightingSystem(String id, boolean isOn, double lightRate) {
-        // Güvenli ışık eşiklerini (300.0 - 500.0) ve etiketi üst sınıfa iletir
-        super(id, isOn, 300.0, 500.0, "Işık Seviyesi / Aydınlatma");
+        // Işık güvenli aralığı: 15.000 - 25.000 lux
+        super(id, isOn, 15000.0, 25000.0,
+                "Işık Seviyesi / Aydınlatma");
+
         setLightRate(lightRate);
     }
 
-    // Aydınlatmayı açar ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOn() {
         if (!isOn) {
@@ -27,7 +25,6 @@ public class LightingSystem extends Actuator {
         }
     }
 
-    // Aydınlatmayı kapatır ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOff() {
         if (isOn) {
@@ -36,41 +33,45 @@ public class LightingSystem extends Actuator {
         }
     }
 
-    // Sera nesnesinden güncel ışık miktarını okur
+    // Greenhouse üzerinden güncel ışık değerini okur
     @Override
     public double readValue(Greenhouse greenhouse) {
         return greenhouse.lightLevel;
     }
 
-    // Işık güvenli aralığın altına indiğinde aydınlatmayı açıp etki uygular
+    // Işık düşükse aydınlatmayı açar
     @Override
     public void onLowValue(Greenhouse greenhouse) {
         turnOn();
         applyEffect(greenhouse);
     }
 
-    // Işık güvenli aralığın üzerine çıktığında aydınlatmayı kapatır
+    // Işık yüksekse aydınlatmayı kapatır
     @Override
     public void onHighValue(Greenhouse greenhouse) {
         turnOff();
     }
 
-    // Sistem açıksa sera ışık seviyesini aydınlatma hızı kadar artırır
+    // Aydınlatma açıksa sera ışığını artırır
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null || !isOn()) {
             return;
         }
+
         greenhouse.lightLevel += lightRate;
     }
 
-    // Güncel aydınlatma hızını döndürür
     public double getLightRate() {
         return lightRate;
     }
 
-    // Aydınlatma hızını negatif olmayacak şekilde günceller
     public void setLightRate(double lightRate) {
-        this.lightRate = Math.max(0.0, lightRate);
+        if (!Double.isFinite(lightRate) || lightRate < 0.0) {
+            throw new IllegalArgumentException(
+                    "Işık artırma miktarı geçersiz.");
+        }
+
+        this.lightRate = lightRate;
     }
 }

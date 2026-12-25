@@ -1,24 +1,23 @@
+
 package SMARTGREEN.model.actuator;
 
 import SMARTGREEN.model.greenhouse.Greenhouse;
 
 /**
- * Sera içindeki hava sirkülasyonunu artırmaktan sorumlu havalandırma aktüatörü sınıfı.
- * Güvenli havalandırma aralığını (10.0 - 50.0) denetler, hava düştüğünde sistemi
- * açıp ortam havalandırma seviyesini yükseltir ve üst eşikte kapatır.
+ * Sera içindeki hava nemini dengelemekten sorumlu aktüatör.
+ * Hava nemi %40-%70 aralığında tutulur.
+ * Nem yükseldiğinde havalandırma açılır.
  */
 public class VentilationSystem extends Actuator {
-    // Tek etki uygulamasında havalandırma seviyesine eklenecek değer
+
+    // Tek etki uygulamasında hava neminden düşürülecek değer
     private double ventilationRate;
 
-    // Kimlik, başlangıç durumu ve havalandırma hızı ile havalandırma sistemi oluşturur; hızı negatif olamaz
     public VentilationSystem(String id, boolean isOn, double ventilationRate) {
-        // Güvenli havalandırma eşiklerini (10.0 - 50.0) ve etiketi üst sınıfa iletir
-        super(id, isOn, 10.0, 50.0, "Havalandırma Seviyesi");
+        super(id, isOn, 40.0, 70.0, "Hava Nemi / Havalandırma");
         setVentilationRate(ventilationRate);
     }
 
-    // Havalandırmayı açar ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOn() {
         if (!isOn) {
@@ -27,7 +26,6 @@ public class VentilationSystem extends Actuator {
         }
     }
 
-    // Havalandırmayı kapatır ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOff() {
         if (isOn) {
@@ -36,41 +34,48 @@ public class VentilationSystem extends Actuator {
         }
     }
 
-    // Sera nesnesinden güncel havalandırma seviyesini okur
+    // Greenhouse içerisindeki hava nemini okur
     @Override
     public double readValue(Greenhouse greenhouse) {
-        return greenhouse == null ? 0.0 : greenhouse.ventilationLevel;
+        return greenhouse == null ? Double.NaN : greenhouse.humidity;
     }
 
-    // Hava güvenli aralığın altına indiğinde havalandırmayı açıp etki uygular
+    // Nem güvenli aralığın altına indiğinde havalandırma açılmaz
     @Override
     public void onLowValue(Greenhouse greenhouse) {
+        turnOff();
+        System.out.println("Hava nemi düşük, havalandırma kapalı tutuluyor.");
+    }
+
+    // Nem güvenli aralığın üzerine çıktığında havalandırma açılır
+    @Override
+    public void onHighValue(Greenhouse greenhouse) {
         turnOn();
         applyEffect(greenhouse);
     }
 
-    // Hava güvenli aralığın üzerine çıktığında havalandırmayı kapatır
-    @Override
-    public void onHighValue(Greenhouse greenhouse) {
-        turnOff();
-    }
-
-    // Sistem açıksa sera havalandırma seviyesini havalandırma hızı kadar artırır
+    // Havalandırma açıkken hava nemini azaltır
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null || !isOn()) {
             return;
         }
-        greenhouse.ventilationLevel += ventilationRate;
+
+        greenhouse.humidity = Math.max(
+                0.0,
+                greenhouse.humidity - ventilationRate
+        );
     }
 
-    // Güncel havalandırma hızını döndürür
     public double getVentilationRate() {
         return ventilationRate;
     }
 
-    // Havalandırma hızını negatif olmayacak şekilde günceller
     public void setVentilationRate(double ventilationRate) {
-        this.ventilationRate = Math.max(0.0, ventilationRate);
+        if (!Double.isFinite(ventilationRate) || ventilationRate < 0) {
+            throw new IllegalArgumentException("Geçersiz havalandırma hızı.");
+        }
+
+        this.ventilationRate = ventilationRate;
     }
 }
