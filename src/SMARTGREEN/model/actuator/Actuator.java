@@ -3,27 +3,28 @@ package SMARTGREEN.model.actuator;
 import SMARTGREEN.model.greenhouse.Greenhouse;
 
 public abstract class Actuator {
-    public final String id;
+    protected final String id;
     public boolean isOn;
     private final double minSafe;
     private final double maxSafe;
-    private final String label;
+    private final String name;
 
-    public Actuator(String id, boolean isOn, double minSafe, double maxSafe, String label) {
+    public Actuator(String id, boolean isOn, double minSafe, double maxSafe, String name) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Actuator id cannot be null or blank.");
         }
-        if (label == null || label.isBlank()) {
-            throw new IllegalArgumentException("Actuator label cannot be null or blank.");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Actuator name cannot be null or blank.");
         }
-        if (Double.isNaN(minSafe) || Double.isNaN(maxSafe) || minSafe > maxSafe) {
+        if (!Double.isFinite(minSafe) || !Double.isFinite(maxSafe) || minSafe > maxSafe) {
             throw new IllegalArgumentException("Invalid safe range: minSafe=" + minSafe + ", maxSafe=" + maxSafe);
+            //Double.isNaN sadece NaN yakalar; !Double.isFinite ise hem NaN hem de Infinity / -Infinity (sonsuz) değerlerini yakalar.
         }
         this.id = id;
         this.isOn = isOn;
         this.minSafe = minSafe;
         this.maxSafe = maxSafe;
-        this.label = label;
+        this.name = name;
     }
 
     public void turnOn() {
@@ -43,7 +44,7 @@ public abstract class Actuator {
     }
 
     public String getName() {
-        return label;
+        return name;
     }
 
     // Her aktüatör kendi sensör değerini Greenhouse'tan okur
@@ -55,16 +56,16 @@ public abstract class Actuator {
             return;
         }
         double value = readValue(greenhouse);
-        if (Double.isNaN(value)) {
-            System.out.println(label + " geçersiz sensör değeri");
+        if (!Double.isFinite(value)) {
+            System.out.println(name + " geçersiz sensör değeri");
             turnOff();
             return;
         }
 
         if (value >= minSafe && value <= maxSafe) {
-            System.out.println(label + " güvenli aralıkta");
+            System.out.println(name + " güvenli aralıkta");
             turnOff();
-        } else if (value < minSafe) {
+        } else if (value <= minSafe) {
             onLowValue(greenhouse);
         } else {
             onHighValue(greenhouse);
@@ -72,13 +73,13 @@ public abstract class Actuator {
     }
 
     public void onLowValue(Greenhouse greenhouse) {
-        System.out.println(label + " düşük, açılıyor");
+        System.out.println(name + " düşük, açılıyor");
         turnOn();
         applyEffect(greenhouse);
     }
 
     public void onHighValue(Greenhouse greenhouse) {
-        System.out.println(label + " yüksek uyarı");
+        System.out.println(name + " yüksek uyarı");
         turnOff();
     }
 
