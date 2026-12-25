@@ -1,4 +1,3 @@
-
 package SMARTGREEN.model.actuator;
 
 import SMARTGREEN.model.greenhouse.Greenhouse;

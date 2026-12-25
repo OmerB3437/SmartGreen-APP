@@ -38,7 +38,7 @@ public abstract class Actuator {
     public boolean isOn() {
         return isOn;
     }
-    
+
     public String getId() {
         return id;
     }
