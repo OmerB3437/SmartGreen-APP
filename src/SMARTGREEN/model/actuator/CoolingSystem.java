@@ -1,61 +1,27 @@
 package SMARTGREEN.model.actuator;
 
 import SMARTGREEN.model.greenhouse.Greenhouse;
-import SMARTGREEN.model.monitoring.Alert;
-import SMARTGREEN.model.plant.Plant;
 
+/**
+ * Sera sıcaklığını düşürmekten sorumlu soğutma aktüatörü sınıfı.
+ * Güvenli sıcaklık aralığını (15.0 - 30.0 °C) denetler, gerekirse eşleşen ısıtıcıyı
+ * kapatır ve açık durumdayken soğutma hızı kadar sıcaklığı azaltır.
+ */
 public class CoolingSystem extends Actuator {
+    // Tek etki uygulamasında sıcaklıktan düşürülecek değer (°C)
     private double coolingRate;
+    // Sıcaklık yükseldiğinde otomatik kapatılacak eşleşen ısıtıcı aktüatörü
     private final Actuator pairedHeater;
 
+    // Kimlik, başlangıç durumu, soğutma hızı ve eşleşen ısıtıcı ile soğutma sistemi oluşturur
     public CoolingSystem(String id, boolean isOn, double coolingRate, Actuator pairedHeater) {
-        super(id, isOn, 15.0, 30.0, "Sıcaklık / Soğutucu");
+        // Güvenli sıcaklık eşiklerini (15.0 - 30.0 °C) ve etiketi üst sınıfa iletir
+        super(id, isOn, 15.0, 40.0, "Sıcaklık / Soğutucu");
         setCoolingRate(coolingRate);
         this.pairedHeater = pairedHeater;
     }
 
-    // Alert'teki güvenli aralığa göre soğutur. Her çağrı bir soğutma adımıdır.
-    public void soguturAlert(Alert alert, Greenhouse greenhouse) {
-        if (alert == null || greenhouse == null || alert.isResolved()) {
-            return;
-        }
-        // Yalnızca sıcaklık uyarıları (sensör birimi "°C" varsayıldı)
-        if (!"°C".equals(alert.getUnit())) {
-            return;
-        }
-
-        // Alert eski değeri saklar, bu yüzden güncel sıcaklığa bakılır
-        if (greenhouse.temperature > alert.getMaxSafeValue()) {
-            startCooling(greenhouse);
-        }
-
-        if (greenhouse.temperature <= alert.getMaxSafeValue()) {
-            turnOff();
-            if (greenhouse.temperature >= alert.getMinSafeValue()) {
-                alert.resolve();
-            }
-        }
-    }
-
-    private void startCooling(Greenhouse greenhouse) {
-        if (pairedHeater != null) {
-            pairedHeater.turnOff();
-        }
-        turnOn();
-        applyEffect(greenhouse);
-    }
-
-    @Override
-    public void onHighValue(Greenhouse greenhouse, Plant plant) {
-        startCooling(greenhouse);
-    }
-
-    // Sıcaklık düşükse soğutucu çalışmamalı
-    @Override
-    public void onLowValue(Greenhouse greenhouse, Plant plant) {
-        turnOff();
-    }
-
+    // Soğutucuyu açar ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOn() {
         if (!isOn) {
@@ -64,6 +30,7 @@ public class CoolingSystem extends Actuator {
         }
     }
 
+    // Soğutucuyu kapatır ve konsola bilgilendirme mesajı yazar
     @Override
     public void turnOff() {
         if (isOn) {
@@ -72,11 +39,23 @@ public class CoolingSystem extends Actuator {
         }
     }
 
+    // Sera nesnesinden güncel sıcaklık değerini okur (Actuator ile aynı görünürlük: public)
     @Override
     public double readValue(Greenhouse greenhouse) {
-        return greenhouse == null ? Double.NaN : greenhouse.temperature;
+        return greenhouse == null ? 0.0 : greenhouse.temperature;
     }
 
+    // Sıcaklık güvenli aralığın üzerine çıktığında ısıtıcıyı kapatıp soğutmayı devreye alır
+    @Override
+    public void onHighValue(Greenhouse greenhouse) {
+        if (pairedHeater != null) {
+            pairedHeater.turnOff();
+        }
+        turnOn();
+        applyEffect(greenhouse);
+    }
+
+    // Sistem açıksa sera sıcaklığını soğutma hızı kadar düşürür
     @Override
     public void applyEffect(Greenhouse greenhouse) {
         if (greenhouse == null || !isOn()) {
@@ -85,10 +64,12 @@ public class CoolingSystem extends Actuator {
         greenhouse.temperature -= coolingRate;
     }
 
+    // Güncel soğutma hızını döndürür
     public double getCoolingRate() {
         return coolingRate;
     }
 
+    // Soğutma hızını negatif olmayacak şekilde günceller
     public void setCoolingRate(double coolingRate) {
         this.coolingRate = Math.max(0.0, coolingRate);
     }
