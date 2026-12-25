@@ -39,7 +39,9 @@ public abstract class Actuator {
         return isOn;
     }
     
-
+    public String getId() {
+        return id;
+    }
     public String getName() {
         return name;
     }
