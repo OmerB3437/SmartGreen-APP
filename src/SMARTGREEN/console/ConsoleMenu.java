@@ -255,7 +255,7 @@ public class ConsoleMenu {
                     if (states.length() > 0) {
                         states.append(", ");
                     }
-                    states.append(actuator.getId()).append("=").append(actuator.isOn() ? "AÇIK" : "KAPALI");
+                    states.append(actuator.getName()).append("=").append(actuator.isOn() ? "AÇIK" : "KAPALI");
                 }
                 return String.format(
                         "Rapor -> Adım: %d | Kayıt: %d | Olay: %d | Sıcaklık: %.2f°C | Nem: %.2f%% | Toprak Nemi: %.2f%% | Işık: %.2f | Hava: %.2f | Aktüatörler: [%s]",

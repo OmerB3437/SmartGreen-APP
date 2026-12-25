@@ -38,10 +38,13 @@ public abstract class Actuator {
     public boolean isOn() {
         return isOn;
     }
-    
+
 
     public String getName() {
         return name;
+    }
+    public String getId() {
+        return id;
     }
 
     // Her aktüatör kendi sensör değerini Greenhouse'tan okur
