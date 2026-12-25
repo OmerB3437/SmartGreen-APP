@@ -519,7 +519,11 @@ public class ConsoleMenu {
                 Sensor s = new SoilMoistureSensor("S-" + zoneName, plant.getName() + " Toprak Nem", zoneName, startSoil);
                 Sensor l = new LightSensor("L-" + zoneName, plant.getName() + " Işık", zoneName, startLight, ambientLight);
                 this.sensors = List.of(t, h, s, l);
-
+                // Başlangıçta bölge durumu sensör değerleriyle aynı olsun
+                this.state.temperature = startTemp;
+                this.state.humidity = startHumidity;
+                this.state.soilMoisture = startSoil;
+                this.state.lightLevel = startLight;
                 HeatingSystem heater = new HeatingSystem("HEAT-" + zoneName, false, 1.5);
                 CoolingSystem cooler = new CoolingSystem("COOL-" + zoneName, false, 2.0, heater);
                 IrrigationSystem watering = new IrrigationSystem("WATER-" + zoneName, false, 3.0);
